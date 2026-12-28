@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "L L",
+    "LCL",
+    "LWL"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "C": "minecraft:copper_ingot",
+    "W": "minecraft:white_wool"
+  },
+  "result": {
+    "id": "the_summoner:ether_chestplate",
+    "count": 1
+  }
+}

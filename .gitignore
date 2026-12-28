@@ -16,3 +16,7 @@ out/
 # OS
 .DS_Store
 Thumbs.db
+
+# Referencias avulsas do Minecraft
+/assets/
+/data/

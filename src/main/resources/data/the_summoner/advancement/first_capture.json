@@ -1,0 +1,11 @@
+{
+  "parent": "the_summoner:first_summon",
+  "criteria": { "done": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "description": { "translate": "advancements.the_summoner.first_capture.description" },
+    "icon": { "id": "the_summoner:scroll_canid" },
+    "title": { "translate": "advancements.the_summoner.first_capture.title" }
+  },
+  "requirements": [["done"]],
+  "sends_telemetry_event": false
+}

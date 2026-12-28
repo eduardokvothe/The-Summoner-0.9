@@ -14,6 +14,8 @@ public class BoundDemon {
     private float health;
     private float maxHealth;
     private boolean infused = true;
+    private String bondId;
+    private int resummonCooldown;
 
     @Nullable
     private transient UUID activeEntityUuid;
@@ -30,6 +32,7 @@ public class BoundDemon {
         this.maxHealth = maxHp;
         this.health = Math.max(1.0F, Math.min(maxHp, currentHp));
         this.infused = infused;
+        this.bondId = UUID.randomUUID().toString();
     }
 
     public void sanitize() {
@@ -47,6 +50,12 @@ public class BoundDemon {
         }
         if (this.level < 1) {
             this.level = 1;
+        }
+        if (this.bondId == null || this.bondId.isBlank()) {
+            this.bondId = UUID.randomUUID().toString();
+        }
+        if (this.resummonCooldown < 0) {
+            this.resummonCooldown = 0;
         }
         this.maxHealth = SummonerProfile.calculateMaxHealthForSpecies(this.species, this.level);
         if (this.health <= 0.0F || this.health > this.maxHealth) {
@@ -137,5 +146,28 @@ public class BoundDemon {
 
     public void setActiveEntityUuid(@Nullable UUID activeEntityUuid) {
         this.activeEntityUuid = activeEntityUuid;
+    }
+
+    public String getBondId() {
+        if (this.bondId == null || this.bondId.isBlank()) {
+            this.bondId = UUID.randomUUID().toString();
+        }
+        return this.bondId;
+    }
+
+    public void setBondId(String bondId) {
+        this.bondId = bondId;
+    }
+
+    public int getResummonCooldown() {
+        return Math.max(0, resummonCooldown);
+    }
+
+    public void setResummonCooldown(int resummonCooldown) {
+        this.resummonCooldown = Math.max(0, resummonCooldown);
+    }
+
+    public boolean isOnResummonCooldown() {
+        return getResummonCooldown() > 0;
     }
 }

@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "the_summoner:battlemage"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "the_summoner:battlemage"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "the_summoner:battlemage"
+      }
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 package com.thesummoner.client.renderer;
 
 import com.thesummoner.TheSummonerMod;
+import com.thesummoner.client.model.CatalogDemonModel;
 import com.thesummoner.client.model.BakuModel;
 import com.thesummoner.client.model.CanidModel;
 import com.thesummoner.client.model.CoatlModel;
@@ -30,7 +31,19 @@ import java.util.Set;
 
 public class DemonRenderer extends MobRenderer<SalamanderEntity, DemonRenderState, DemonModel> {
 
-    private static final Set<String> SPECIES = Set.of("scarab_mite", "damsel", "pyrausta", "will_o_the_wisp", "lavellan", "jackalope", "kappa", "baku", "coatl", "enfield", "canid", "vulpid", "salamander", "golem", "gorgon", "gryphon", "wyvern", "phoenix");
+    private static final Set<String> SPECIES = Set.of(
+            "scarab_mite", "damsel", "pyrausta", "will_o_the_wisp", "lavellan", "jackalope", "kappa", "baku", "coatl",
+            "enfield", "canid", "vulpid", "salamander", "golem", "gorgon", "gryphon", "wyvern", "phoenix",
+            "barkling", "arach", "kamaitachi", "raiju", "felid", "anubid", "lycan", "caladrius", "gryphowl", "chamrosh",
+            "shrike", "vesp", "strix", "hydra", "sobek", "nanaue", "oni", "hippogriff", "sleipnir", "ahool",
+            "wraith", "gremlin", "manticore", "barghest", "drake"
+    );
+
+    private static final Set<String> CATALOG = Set.of(
+            "barkling", "arach", "kamaitachi", "raiju", "felid", "anubid", "lycan", "caladrius", "gryphowl", "chamrosh",
+            "shrike", "vesp", "strix", "hydra", "sobek", "nanaue", "oni", "hippogriff", "sleipnir", "ahool",
+            "wraith", "gremlin", "manticore", "barghest"
+    );
 
     private final Identifier texture;
     private final boolean glows;
@@ -63,9 +76,14 @@ public class DemonRenderer extends MobRenderer<SalamanderEntity, DemonRenderStat
             case "golem" -> new EtherGolemModel(EtherGolemModel.createBodyLayer().bakeRoot());
             case "gorgon" -> new GorgonModel(GorgonModel.createBodyLayer().bakeRoot());
             case "gryphon" -> new GryphonModel(GryphonModel.createBodyLayer().bakeRoot());
-            case "wyvern" -> new WyvernModel(WyvernModel.createBodyLayer().bakeRoot());
+            case "wyvern", "drake" -> new WyvernModel(WyvernModel.createBodyLayer().bakeRoot());
             case "phoenix" -> new PhoenixModel(PhoenixModel.createBodyLayer().bakeRoot());
-            default -> throw new IllegalArgumentException("Demonio sem modelo: " + name);
+            default -> {
+                if (!CATALOG.contains(name)) {
+                    throw new IllegalArgumentException("Demonio sem modelo: " + name);
+                }
+                yield new CatalogDemonModel(CatalogDemonModel.createBodyLayer(name).bakeRoot(), name);
+            }
         };
     }
 
@@ -88,7 +106,17 @@ public class DemonRenderer extends MobRenderer<SalamanderEntity, DemonRenderStat
             case "gorgon" -> 0.45F;
             case "gryphon" -> 1.0F;
             case "wyvern" -> 1.3F;
+            case "drake" -> 1.4F;
             case "phoenix" -> 0.45F;
+            case "barkling", "felid" -> 0.6F;
+            case "arach" -> 0.8F;
+            case "kamaitachi", "raiju", "vesp" -> 0.35F;
+            case "anubid", "lycan", "sobek", "nanaue" -> 0.55F;
+            case "oni", "ahool" -> 0.9F;
+            case "caladrius", "gryphowl", "chamrosh", "shrike", "strix" -> 0.4F;
+            case "hydra", "hippogriff", "sleipnir", "manticore" -> 1.1F;
+            case "wraith", "barghest" -> 0.6F;
+            case "gremlin" -> 0.35F;
             default -> 0.3F;
         };
     }

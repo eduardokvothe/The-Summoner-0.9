@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": ["minecraft:bone_meal", "minecraft:clay_ball", "minecraft:amethyst_shard"],
+  "result": { "id": "the_summoner:summoner_chalk", "count": 2 }
+}

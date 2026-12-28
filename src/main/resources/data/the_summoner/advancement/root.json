@@ -1,0 +1,17 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "minecraft:gui/advancements/backgrounds/adventure",
+    "description": { "translate": "advancements.the_summoner.root.description" },
+    "icon": { "id": "the_summoner:summoning_leather" },
+    "show_toast": false,
+    "title": { "translate": "advancements.the_summoner.root.title" }
+  },
+  "requirements": [["done"]],
+  "sends_telemetry_event": false
+}

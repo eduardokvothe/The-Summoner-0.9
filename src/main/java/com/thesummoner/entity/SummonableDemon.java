@@ -1,6 +1,7 @@
 package com.thesummoner.entity;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
@@ -25,4 +26,17 @@ public interface SummonableDemon {
     void setStaying(boolean staying);
 
     String getSpeciesId();
+
+    void commandTarget(@Nullable LivingEntity target);
+
+    boolean isFrenzied();
+
+    void beginFrenzy(int ticks);
+
+    @Nullable
+    UUID getFormerOwnerUUID();
+
+    default int getCombatLevel() {
+        return 1;
+    }
 }

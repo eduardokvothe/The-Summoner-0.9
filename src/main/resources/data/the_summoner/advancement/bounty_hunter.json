@@ -1,0 +1,11 @@
+{
+  "parent": "the_summoner:root",
+  "criteria": { "done": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "description": { "translate": "advancements.the_summoner.bounty_hunter.description" },
+    "icon": { "id": "the_summoner:orc_token" },
+    "title": { "translate": "advancements.the_summoner.bounty_hunter.title" }
+  },
+  "requirements": [["done"]],
+  "sends_telemetry_event": false
+}

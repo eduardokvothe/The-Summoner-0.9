@@ -1,5 +1,6 @@
 package com.thesummoner.entity;
 
+import com.thesummoner.combat.ThreatScale;
 import com.thesummoner.data.DemonSpeciesRegistry;
 import com.thesummoner.loot.ScrollRarity;
 import com.thesummoner.registry.ModEntities;
@@ -30,6 +31,9 @@ import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -57,9 +61,74 @@ public class OrcEntity extends PathfinderMob {
     private String demonSpecies = "";
     /** Usado no cliente para animar o golpe. */
     private int attackTicks = 0;
+    private int orcLevel = 0;
+    private boolean albino = false;
+
+    private static final EntityDataAccessor<Integer> DATA_LEVEL =
+            SynchedEntityData.defineId(OrcEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_ALBINO =
+            SynchedEntityData.defineId(OrcEntity.class, EntityDataSerializers.BOOLEAN);
 
     public OrcEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_LEVEL, 1);
+        builder.define(DATA_ALBINO, false);
+    }
+
+    public int getOrcLevel() {
+        return Math.max(1, this.entityData.get(DATA_LEVEL));
+    }
+
+    public boolean isAlbino() {
+        return this.entityData.get(DATA_ALBINO);
+    }
+
+    public void applyThreat(int level, boolean albino) {
+        applyThreat(level, albino, true);
+    }
+
+    public void applyThreat(int level, boolean albino, boolean refillHealth) {
+        this.orcLevel = Math.max(1, Math.min(ThreatScale.MAX_LEVEL, level));
+        this.albino = albino;
+        this.entityData.set(DATA_LEVEL, this.orcLevel);
+        this.entityData.set(DATA_ALBINO, albino);
+        var health = this.getAttribute(Attributes.MAX_HEALTH);
+        var damage = this.getAttribute(Attributes.ATTACK_DAMAGE);
+        var armor = this.getAttribute(Attributes.ARMOR);
+        Kind kind = getKind();
+        double baseHp = kind == Kind.WARRIOR ? 40.0D : kind == Kind.ARCHER ? 30.0D : 34.0D;
+        double baseDmg = kind == Kind.WARRIOR ? 7.0D : 3.0D;
+        if (albino) {
+            baseHp *= 1.12D;
+            baseDmg += 1.0D;
+        }
+        if (health != null) {
+            health.setBaseValue(baseHp * ThreatScale.healthMultiplier(this.orcLevel));
+        }
+        if (damage != null) {
+            damage.setBaseValue(baseDmg + ThreatScale.damageBonus(this.orcLevel));
+        }
+        if (armor != null) {
+            armor.setBaseValue(Math.min(12.0D, this.orcLevel / 6.0D + (albino ? 1.0D : 0.0D)));
+        }
+        if (refillHealth) {
+            this.setHealth(this.getMaxHealth());
+        }
+        refreshName();
+    }
+
+    private void refreshName() {
+        String key = albino
+                ? "entity.the_summoner.albino_" + BuiltInRegistries.ENTITY_TYPE.getKey(this.getType()).getPath()
+                : "entity.the_summoner." + BuiltInRegistries.ENTITY_TYPE.getKey(this.getType()).getPath();
+        this.setCustomName(Component.translatable("entity.the_summoner.leveled",
+                Component.translatable(key), getOrcLevel()));
+        this.setCustomNameVisible(true);
     }
 
     public Kind getKind() {
@@ -93,6 +162,7 @@ public class OrcEntity extends PathfinderMob {
                 .add(Attributes.MAX_HEALTH, health)
                 .add(Attributes.MOVEMENT_SPEED, 0.27D)
                 .add(Attributes.ATTACK_DAMAGE, damage)
+                .add(Attributes.ARMOR, 0.0D)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.3D)
                 .add(Attributes.FOLLOW_RANGE, 32.0D);
     }
@@ -122,25 +192,28 @@ public class OrcEntity extends PathfinderMob {
             }
             return;
         }
+        if (this.orcLevel <= 0 && this.level() instanceof ServerLevel serverLevel) {
+            applyThreat(ThreatScale.rollLevel(serverLevel, this.blockPosition(), this.random),
+                    this.random.nextFloat() < 0.14F);
+        }
         if (!this.demonSummoned && this.isAlive() && this.level() instanceof ServerLevel serverLevel) {
             summonDemon(serverLevel);
         }
     }
 
     private void summonDemon(ServerLevel level) {
-        List<String> pool = switch (getKind()) {
-            case WARRIOR -> List.of("canid", "enfield", "baku");
-            case ARCHER -> List.of("lavellan", "vulpid", "jackalope", "damsel");
-            case SHAMAN -> List.of("pyrausta", "kappa", "coatl", "gorgon");
-        };
+        int wantedClass = ThreatScale.demonClassForLevel(getOrcLevel(), this.random);
+        List<String> pool = speciesPool(getKind(), wantedClass);
         String species = "the_summoner:" + pool.get(this.random.nextInt(pool.size()));
         var type = ModEntities.ETHER_DEMONS.get(species);
         if (type == null) {
             return;
         }
+        int demonLevel = ThreatScale.demonLevelForOrc(getOrcLevel(), this.random);
         EtherDemonEntity demon = new EtherDemonEntity(type, level);
         demon.setPos(this.getX() + 1.2D, this.getY(), this.getZ() + 0.4D);
         demon.bindToOrc(this.getUUID());
+        demon.applyCombatLevel(demonLevel);
         if (level.addFreshEntity(demon)) {
             this.demonUUID = demon.getUUID();
             this.demonSummoned = true;
@@ -158,8 +231,7 @@ public class OrcEntity extends PathfinderMob {
         // Orcs salvos antes desta versao nao tem a especie anotada.
         String species = !this.demonSpecies.isEmpty() ? this.demonSpecies : demon != null ? demon.getSpeciesId() : "";
         if (demon != null) {
-            level.sendParticles(ParticleTypes.PORTAL, demon.getX(), demon.getY() + 0.5D, demon.getZ(), 40, 0.4D, 0.4D, 0.4D, 0.2D);
-            demon.discard();
+            demon.releaseFromOrc();
         }
         Player summoner = killingSummoner(source);
         var entry = DemonSpeciesRegistry.getById(species);
@@ -170,10 +242,14 @@ public class OrcEntity extends PathfinderMob {
         if (getKind() == Kind.SHAMAN) {
             chance *= 1.5F;
         }
+        chance = Math.min(0.85F, chance + getOrcLevel() * 0.006F);
+        if (isAlbino()) {
+            chance = Math.min(0.90F, chance + 0.08F);
+        }
         if (this.random.nextFloat() < chance) {
             this.spawnAtLocation(level, new ItemStack(ModItems.SPECIES_SCROLLS.get(entry.id())));
-            summoner.sendSystemMessage(Component.literal(
-                    "§5✦ O Orc deixou cair um Pergaminho de Invocação: §6" + entry.name() + "§5!"));
+            summoner.sendSystemMessage(Component.translatable("msg.the_summoner.orc.scroll_drop",
+                    Component.translatable(DemonSpeciesRegistry.translationKey(entry.id()))));
         }
     }
 
@@ -231,6 +307,8 @@ public class OrcEntity extends PathfinderMob {
         super.addAdditionalSaveData(output);
         output.putBoolean("DemonSummoned", this.demonSummoned);
         output.putString("DemonSpecies", this.demonSpecies);
+        output.putInt("OrcLevel", this.orcLevel);
+        output.putBoolean("Albino", isAlbino());
         if (this.demonUUID != null) {
             output.store("OrcDemon", UUIDUtil.CODEC, this.demonUUID);
         }
@@ -242,6 +320,36 @@ public class OrcEntity extends PathfinderMob {
         this.demonSummoned = input.getBooleanOr("DemonSummoned", false);
         this.demonSpecies = input.getStringOr("DemonSpecies", "");
         this.demonUUID = input.read("OrcDemon", UUIDUtil.CODEC).orElse(null);
+        int savedLevel = input.getIntOr("OrcLevel", 0);
+        boolean savedAlbino = input.getBooleanOr("Albino", false);
+        if (savedLevel > 0) {
+            applyThreat(savedLevel, savedAlbino, false);
+        }
+    }
+
+    private List<String> speciesPool(Kind kind, int wantedClass) {
+        List<String> all = switch (kind) {
+            case WARRIOR -> List.of("canid", "enfield", "baku", "barkling", "vulpid", "jackalope",
+                    "felid", "anubid", "lycan", "hydra", "sobek", "nanaue", "oni", "sleipnir");
+            case ARCHER -> List.of("lavellan", "vulpid", "jackalope", "damsel", "kamaitachi", "gryphowl", "chamrosh", "shrike");
+            case SHAMAN -> List.of("pyrausta", "kappa", "coatl", "gorgon", "arach", "raiju", "caladrius", "vesp", "strix", "hippogriff", "ahool");
+        };
+        List<String> filtered = all.stream()
+                .filter(path -> {
+                    var entry = DemonSpeciesRegistry.getById("the_summoner:" + path);
+                    return entry != null && entry.demonClass() == wantedClass;
+                })
+                .toList();
+        if (!filtered.isEmpty()) {
+            return filtered;
+        }
+        List<String> nearest = all.stream()
+                .filter(path -> {
+                    var entry = DemonSpeciesRegistry.getById("the_summoner:" + path);
+                    return entry != null && Math.abs(entry.demonClass() - wantedClass) <= 1;
+                })
+                .toList();
+        return nearest.isEmpty() ? all : nearest;
     }
 
     /** Qualquer Orc pode montar um rinoceronte livre: na hora da luta ou de vez em quando. */

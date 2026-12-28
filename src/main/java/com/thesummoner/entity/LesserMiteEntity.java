@@ -31,7 +31,13 @@ public class LesserMiteEntity extends PathfinderMob implements SummonableDemon {
 
     @Nullable
     private UUID ownerUUID;
+    @Nullable
+    private UUID formerOwnerUUID;
+    @Nullable
+    private UUID commandedTargetUUID;
     private boolean staying = false;
+    private int frenzyTicks = 0;
+    private int combatLevel = 0;
 
     public LesserMiteEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
@@ -69,6 +75,38 @@ public class LesserMiteEntity extends PathfinderMob implements SummonableDemon {
     @Override
     public void setOwner(@Nullable Player player) {
         this.ownerUUID = player != null ? player.getUUID() : null;
+        if (player != null) {
+            this.clearHome();
+            this.frenzyTicks = 0;
+            this.formerOwnerUUID = null;
+        }
+    }
+
+    @Override
+    public void commandTarget(@Nullable net.minecraft.world.entity.LivingEntity target) {
+        this.commandedTargetUUID = target != null ? target.getUUID() : null;
+        this.setTarget(target);
+    }
+
+    @Override
+    public boolean isFrenzied() {
+        return this.frenzyTicks > 0;
+    }
+
+    @Override
+    public void beginFrenzy(int ticks) {
+        this.formerOwnerUUID = this.ownerUUID != null ? this.ownerUUID : this.formerOwnerUUID;
+        this.ownerUUID = null;
+        this.commandedTargetUUID = null;
+        this.staying = false;
+        this.frenzyTicks = Math.max(1, ticks);
+        this.ejectPassengers();
+    }
+
+    @Override
+    @Nullable
+    public UUID getFormerOwnerUUID() {
+        return this.formerOwnerUUID;
     }
 
     @Override
@@ -107,8 +145,42 @@ public class LesserMiteEntity extends PathfinderMob implements SummonableDemon {
     }
 
     @Override
+    public int getCombatLevel() {
+        return Math.max(1, combatLevel);
+    }
+
+    public void applyCombatLevel(int level) {
+        this.combatLevel = Math.max(1, Math.min(com.thesummoner.combat.ThreatScale.MAX_LEVEL, level));
+        float maxHp = com.thesummoner.combat.ThreatScale.demonHealth(getSpeciesId(), this.combatLevel);
+        var health = this.getAttribute(Attributes.MAX_HEALTH);
+        if (health != null) {
+            health.setBaseValue(maxHp);
+        }
+        this.setHealth(this.getMaxHealth());
+        if (this.ownerUUID == null) {
+            this.setCustomName(net.minecraft.network.chat.Component.translatable("entity.the_summoner.leveled",
+                    net.minecraft.network.chat.Component.translatable(
+                            com.thesummoner.data.DemonSpeciesRegistry.translationKey(getSpeciesId())),
+                    this.combatLevel));
+            this.setCustomNameVisible(true);
+        }
+    }
+
+    @Override
     public void tick() {
         super.tick();
+        if (!this.level().isClientSide() && this.combatLevel <= 0 && this.ownerUUID == null
+                && this.level() instanceof ServerLevel wildLevel) {
+            applyCombatLevel(com.thesummoner.combat.ThreatScale.rollLevel(wildLevel, this.blockPosition(), this.random));
+        }
+        if (this.frenzyTicks > 0 && this.ownerUUID == null && this.level() instanceof ServerLevel frenzyLevel) {
+            if (--this.frenzyTicks == 0) {
+                frenzyLevel.sendParticles(ParticleTypes.PORTAL, this.getX(), this.getY() + 0.3D, this.getZ(), 24, 0.3D, 0.3D, 0.3D, 0.15D);
+                com.thesummoner.demon.DemonFrenzy.finish(this);
+                this.discard();
+                return;
+            }
+        }
         if (!this.level().isClientSide() && this.tickCount % 25 == 0 && this.level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(
                     ParticleTypes.ENCHANT,
@@ -132,6 +204,23 @@ public class LesserMiteEntity extends PathfinderMob implements SummonableDemon {
 
     public boolean removeWhenFarAway(double distanceSquared) {
         return !this.isTamed();
+    }
+
+    @Override
+    public void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("CombatLevel", this.combatLevel);
+        output.putInt("FrenzyTicks", this.frenzyTicks);
+    }
+
+    @Override
+    public void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.frenzyTicks = input.getIntOr("FrenzyTicks", 0);
+        int saved = input.getIntOr("CombatLevel", 0);
+        if (saved > 0) {
+            this.combatLevel = saved;
+        }
     }
 
     @Override

@@ -34,9 +34,7 @@ public class SummoningLeatherItem extends BlockItem {
 
         SummonerProfile profile = SummonerDataManager.getProfile(serverPlayer.getUUID());
         if (!profile.hasDemon()) {
-            serverPlayer.sendSystemMessage(Component.literal(
-                    "§eEstenda o Couro de Invocação no chão e use um §6Pergaminho de Invocação Orc §esobre o pentáculo para vincular seu primeiro demônio."
-            ));
+            serverPlayer.sendSystemMessage(Component.translatable("msg.the_summoner.leather.need_scroll"));
             return InteractionResult.FAIL;
         }
 
@@ -50,15 +48,11 @@ public class SummoningLeatherItem extends BlockItem {
                     serverPlayer.getY() + 0.5D,
                     serverPlayer.getZ()
             );
-            serverPlayer.sendSystemMessage(Component.literal(
-                    "§bRecolhimento de emergência concluído: §f" + recalled + " §bconjuração(ões) foram infundidas de volta à sua consciência!"
-            ));
+            serverPlayer.sendSystemMessage(Component.translatable("msg.the_summoner.leather.emergency", recalled));
             return InteractionResult.SUCCESS;
         }
 
-        serverPlayer.sendSystemMessage(Component.literal(
-                "§eEstenda o Couro de Invocação no chão (clique direito em um bloco) para abrir o pentáculo e materializar suas conjurações."
-        ));
+        serverPlayer.sendSystemMessage(Component.translatable("msg.the_summoner.leather.place"));
         return InteractionResult.PASS;
     }
 
@@ -101,5 +95,14 @@ public class SummoningLeatherItem extends BlockItem {
             serverLevel.playSound(null, serverPlayer.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.85F, 1.3F);
         }
         return recalledCount;
+    }
+
+    @Override
+    public InteractionResult interactLivingEntity(net.minecraft.world.item.ItemStack stack, Player player,
+                                                  LivingEntity target, InteractionHand hand) {
+        if (player.level().isClientSide() || !(player instanceof ServerPlayer serverPlayer) || !(player.level() instanceof ServerLevel serverLevel)) {
+            return InteractionResult.SUCCESS;
+        }
+        return com.thesummoner.demon.DemonCapture.tryCapture(serverPlayer, serverLevel, target, stack, null);
     }
 }

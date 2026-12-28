@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "villagesbeyond:village_cherry", "required": false },
+    { "id": "villagesbeyond:village_jungle", "required": false },
+    { "id": "villagesbeyond:village_mushroom", "required": false }
+  ]
+}

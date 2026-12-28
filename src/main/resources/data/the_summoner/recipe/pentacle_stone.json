@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["CCC", "CSC", "CCC"],
+  "key": {
+    "C": "minecraft:cobbled_deepslate",
+    "S": "the_summoner:summoner_chalk"
+  },
+  "result": { "id": "the_summoner:pentacle_stone", "count": 1 }
+}

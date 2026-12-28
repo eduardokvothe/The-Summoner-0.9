@@ -1,7 +1,5 @@
 package com.thesummoner.entity;
 
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -18,7 +16,7 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
-/** Professor da Academia Vocans: fica no posto, nao morre e, por enquanto, so cumprimenta. */
+/** Professor da Academia Vocans: fica no posto, não morre e abre o livro de missões. */
 public class ScholarEntity extends PathfinderMob {
 
     public ScholarEntity(EntityType<? extends PathfinderMob> type, Level level) {
@@ -42,8 +40,7 @@ public class ScholarEntity extends PathfinderMob {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer serverPlayer) {
-            String id = BuiltInRegistries.ENTITY_TYPE.getKey(this.getType()).getPath();
-            serverPlayer.sendSystemMessage(Component.translatable("dialog.the_summoner." + id));
+            com.thesummoner.academy.AcademyQuest.open(serverPlayer, this);
         }
         return InteractionResult.SUCCESS;
     }

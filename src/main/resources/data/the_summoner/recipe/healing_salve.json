@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": ["minecraft:honey_bottle", "minecraft:glistering_melon_slice", "minecraft:paper"],
+  "result": { "id": "the_summoner:healing_salve", "count": 1 }
+}

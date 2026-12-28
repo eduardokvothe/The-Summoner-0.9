@@ -8,8 +8,11 @@ import java.util.Map;
 import com.thesummoner.entity.LesserMiteEntity;
 import com.thesummoner.entity.OrcEntity;
 import com.thesummoner.entity.GoblinEntity;
+import com.thesummoner.entity.HominumGuardEntity;
 import com.thesummoner.entity.ScholarEntity;
 import com.thesummoner.entity.WarRhinoEntity;
+import com.thesummoner.entity.SummonerBossEntity;
+import com.thesummoner.entity.SummonerNpcEntity;
 import net.minecraft.world.entity.Entity;
 import com.thesummoner.entity.SalamanderEntity;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
@@ -97,11 +100,56 @@ public class ModEntities {
         ether("gryphon", 1.6F, 1.8F);
         ether("wyvern", 2.0F, 2.4F);
         ether("phoenix", 0.9F, 1.3F);
+        ether("barkling", 1.1F, 0.9F);
+        ether("arach", 1.4F, 0.8F);
+        ether("kamaitachi", 0.7F, 0.6F);
+        ether("raiju", 0.8F, 0.7F);
+        ether("felid", 1.1F, 1.0F);
+        ether("anubid", 0.7F, 1.9F);
+        ether("lycan", 0.8F, 2.0F);
+        ether("caladrius", 0.8F, 0.9F);
+        ether("gryphowl", 0.7F, 0.8F);
+        ether("chamrosh", 0.9F, 1.0F);
+        ether("shrike", 1.0F, 0.8F);
+        ether("vesp", 0.6F, 0.5F);
+        ether("strix", 0.9F, 1.0F);
+        ether("hydra", 1.8F, 1.6F);
+        ether("sobek", 0.9F, 1.7F);
+        ether("nanaue", 1.0F, 1.9F);
+        ether("oni", 1.1F, 2.4F);
+        ether("hippogriff", 1.6F, 1.9F);
+        ether("sleipnir", 1.4F, 1.8F);
+        ether("ahool", 1.8F, 2.2F);
+        ether("wraith", 0.7F, 1.9F);
+        ether("gremlin", 0.6F, 1.1F);
+        ether("manticore", 1.4F, 1.5F);
+        ether("barghest", 1.1F, 1.3F);
+        ether("drake", 2.2F, 2.2F);
+    }
+
+    public static final EntityType<SummonerBossEntity> ORC_WARLORD = add("orc_warlord",
+            EntityType.Builder.<SummonerBossEntity>of(SummonerBossEntity::new, MobCategory.MONSTER)
+                    .sized(1.05F, 2.35F).eyeHeight(2.05F).fireImmune());
+    public static final EntityType<SummonerBossEntity> ETHER_WARDEN = add("ether_warden",
+            EntityType.Builder.<SummonerBossEntity>of(SummonerBossEntity::new, MobCategory.MONSTER)
+                    .sized(0.9F, 2.4F).eyeHeight(2.1F).fireImmune());
+
+    public static final Map<String, EntityType<SummonerNpcEntity>> NPCS = new LinkedHashMap<>();
+
+    static {
+        for (String name : new String[]{"vocans_quartermaster", "wandering_summoner", "ether_scout"}) {
+            NPCS.put(name, add(name, EntityType.Builder.<SummonerNpcEntity>of(SummonerNpcEntity::new, MobCategory.CREATURE)
+                    .sized(0.6F, 1.95F).eyeHeight(1.62F)));
+        }
     }
 
     public static final EntityType<OrcEntity> ORC_WARRIOR = orc("orc_warrior");
     public static final EntityType<OrcEntity> ORC_ARCHER = orc("orc_archer");
     public static final EntityType<OrcEntity> ORC_SHAMAN = orc("orc_shaman");
+
+    public static final EntityType<HominumGuardEntity> HOMINUM_GUARD = add("hominum_guard",
+            EntityType.Builder.<HominumGuardEntity>of(HominumGuardEntity::new, MobCategory.CREATURE)
+                    .sized(0.6F, 1.95F).eyeHeight(1.62F));
 
     public static final EntityType<GoblinEntity> GOBLIN = add("goblin",
             EntityType.Builder.<GoblinEntity>of(GoblinEntity::new, MobCategory.CREATURE)
@@ -170,22 +218,48 @@ public class ModEntities {
                     Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PathfinderMob::checkMobSpawnRules);
             // Os demonios grandes e raros aparecem longe das florestas comuns.
             var biomes = switch (species) {
-                case "the_summoner:gryphon", "the_summoner:wyvern", "the_summoner:gorgon" ->
+                case "the_summoner:gryphon", "the_summoner:wyvern", "the_summoner:gorgon",
+                        "the_summoner:chamrosh", "the_summoner:ahool", "the_summoner:drake" ->
                         BiomeSelectors.tag(BiomeTags.IS_MOUNTAIN);
-                case "the_summoner:phoenix" -> BiomeSelectors.tag(BiomeTags.IS_BADLANDS);
+                case "the_summoner:phoenix", "the_summoner:anubid" ->
+                        BiomeSelectors.tag(BiomeTags.IS_BADLANDS).or(BiomeSelectors.includeByKey(Biomes.DESERT));
+                case "the_summoner:hydra", "the_summoner:sobek" ->
+                        BiomeSelectors.includeByKey(Biomes.SWAMP, Biomes.MANGROVE_SWAMP);
+                case "the_summoner:sleipnir", "the_summoner:hippogriff", "the_summoner:jackalope" ->
+                        BiomeSelectors.tag(BiomeTags.IS_SAVANNA).or(BiomeSelectors.includeByKey(Biomes.PLAINS, Biomes.MEADOW));
+                case "the_summoner:arach", "the_summoner:golem" ->
+                        BiomeSelectors.tag(BiomeTags.IS_JUNGLE).or(BiomeSelectors.tag(BiomeTags.IS_MOUNTAIN));
+                case "the_summoner:felid", "the_summoner:nanaue", "the_summoner:oni", "the_summoner:vesp",
+                        "the_summoner:strix", "the_summoner:kamaitachi", "the_summoner:shrike", "the_summoner:coatl" ->
+                        BiomeSelectors.tag(BiomeTags.IS_JUNGLE);
+                case "the_summoner:lycan", "the_summoner:barkling", "the_summoner:raiju", "the_summoner:gryphowl",
+                        "the_summoner:caladrius" ->
+                        BiomeSelectors.tag(BiomeTags.IS_FOREST).or(BiomeSelectors.tag(BiomeTags.IS_TAIGA));
                 default -> BiomeSelectors.tag(BiomeTags.IS_FOREST).or(BiomeSelectors.tag(BiomeTags.IS_JUNGLE));
             };
             int weight = switch (species) {
-                case "the_summoner:gryphon", "the_summoner:wyvern", "the_summoner:gorgon", "the_summoner:phoenix" -> 1;
+                case "the_summoner:gryphon", "the_summoner:wyvern", "the_summoner:gorgon", "the_summoner:phoenix",
+                        "the_summoner:nanaue", "the_summoner:oni", "the_summoner:hippogriff", "the_summoner:sleipnir",
+                        "the_summoner:ahool", "the_summoner:hydra", "the_summoner:drake" -> 1;
                 default -> 2;
             };
+            // Os nativos do Éter nascem em bandos controlados por DemonHabitats.
+            if (species.equals("the_summoner:wraith") || species.equals("the_summoner:gremlin")
+                    || species.equals("the_summoner:manticore") || species.equals("the_summoner:barghest")) {
+                return;
+            }
             BiomeModifications.addSpawn(biomes, MobCategory.CREATURE, type, weight, 1, 1);
         });
 
+        FabricDefaultAttributeRegistry.register(HOMINUM_GUARD, HominumGuardEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(GOBLIN, GoblinEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(WAR_RHINO, WarRhinoEntity.createAttributes());
         SCHOLARS.values().forEach(type ->
                 FabricDefaultAttributeRegistry.register(type, ScholarEntity.createAttributes()));
+        FabricDefaultAttributeRegistry.register(ORC_WARLORD, SummonerBossEntity.createAttributes(false));
+        FabricDefaultAttributeRegistry.register(ETHER_WARDEN, SummonerBossEntity.createAttributes(true));
+        NPCS.values().forEach(type ->
+                FabricDefaultAttributeRegistry.register(type, SummonerNpcEntity.createAttributes()));
 
         FabricDefaultAttributeRegistry.register(LESSER_MITE, LesserMiteEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(SALAMANDER, SalamanderEntity.createAttributes());

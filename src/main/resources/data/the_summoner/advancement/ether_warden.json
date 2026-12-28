@@ -1,0 +1,12 @@
+{
+  "parent": "the_summoner:ether_door",
+  "criteria": { "done": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "description": { "translate": "advancements.the_summoner.ether_warden.description" },
+    "icon": { "id": "the_summoner:ether_glaive" },
+    "frame": "challenge",
+    "title": { "translate": "advancements.the_summoner.ether_warden.title" }
+  },
+  "requirements": [["done"]],
+  "sends_telemetry_event": false
+}

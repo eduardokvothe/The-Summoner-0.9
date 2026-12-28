@@ -7,4 +7,6 @@ public class DemonRenderState extends LivingEntityRenderState {
     public boolean aggressive;
     public float attack;
     public boolean riding;
+    public boolean albino;
+    public int level;
 }

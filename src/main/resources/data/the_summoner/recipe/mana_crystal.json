@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": ["minecraft:amethyst_shard", "minecraft:lapis_lazuli", "minecraft:glowstone_dust"],
+  "result": { "id": "the_summoner:mana_crystal", "count": 1 }
+}

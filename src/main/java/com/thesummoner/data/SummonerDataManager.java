@@ -9,6 +9,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelResource;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.lang.reflect.Type;
@@ -26,7 +27,14 @@ public class SummonerDataManager {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Map<UUID, SummonerProfile> PROFILES = new ConcurrentHashMap<>();
     private static final Set<String> CLAIMED_VILLAGES = ConcurrentHashMap.newKeySet();
+    private static final Map<String, AnnexRecord> FURNISHED_VILLAGES = new ConcurrentHashMap<>();
     private static Path storageDir;
+
+    public record AnnexRecord(boolean hasMap, int x, int y, int z, int style) {
+        public AnnexRecord(boolean hasMap, int x, int y, int z) {
+            this(hasMap, x, y, z, 0);
+        }
+    }
 
     public static void loadServer(MinecraftServer server) {
         PROFILES.clear();
@@ -38,6 +46,7 @@ public class SummonerDataManager {
             TheSummonerMod.LOGGER.error("Falha ao criar pasta de dados de The Summoner", e);
         }
         loadClaimedVillages();
+        loadFurnishedVillages();
     }
 
     private static void loadClaimedVillages() {
@@ -79,8 +88,74 @@ public class SummonerDataManager {
         }
     }
 
+    public static boolean isVillageFurnished(String key) {
+        AnnexRecord record = FURNISHED_VILLAGES.get(key);
+        return record != null && record.style() >= 4;
+    }
+
+    public static AnnexRecord furnishedRecord(String key) {
+        return FURNISHED_VILLAGES.get(key);
+    }
+
+    public static synchronized void markVillageFurnished(String key, boolean hasMap, BlockPos elderHouse) {
+        FURNISHED_VILLAGES.put(key, new AnnexRecord(hasMap, elderHouse.getX(), elderHouse.getY(), elderHouse.getZ(), 4));
+        saveFurnishedVillages();
+    }
+
+    public static boolean villageHasVocansMap(BlockPos near, net.minecraft.world.level.Level level) {
+        String prefix = level.dimension().identifier() + "@";
+        for (Map.Entry<String, AnnexRecord> entry : FURNISHED_VILLAGES.entrySet()) {
+            if (!entry.getKey().startsWith(prefix) || !entry.getValue().hasMap()) {
+                continue;
+            }
+            AnnexRecord record = entry.getValue();
+            if (near.distSqr(new BlockPos(record.x(), record.y(), record.z())) <= 48 * 48) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void loadFurnishedVillages() {
+        FURNISHED_VILLAGES.clear();
+        if (storageDir == null) return;
+        Path file = storageDir.resolve("village_annexes.json");
+        if (!Files.exists(file)) return;
+        try {
+            Type type = new TypeToken<Map<String, AnnexRecord>>() {}.getType();
+            Map<String, AnnexRecord> loaded = GSON.fromJson(Files.readString(file), type);
+            if (loaded != null) {
+                FURNISHED_VILLAGES.putAll(loaded);
+            }
+        } catch (Exception e) {
+            TheSummonerMod.LOGGER.error("Erro ao ler village_annexes.json", e);
+        }
+    }
+
+    private static void saveFurnishedVillages() {
+        if (storageDir == null) return;
+        try {
+            Files.writeString(storageDir.resolve("village_annexes.json"), GSON.toJson(FURNISHED_VILLAGES));
+        } catch (IOException e) {
+            TheSummonerMod.LOGGER.error("Erro ao salvar village_annexes.json", e);
+        }
+    }
+
     public static SummonerProfile getProfile(UUID playerUuid) {
         return PROFILES.computeIfAbsent(playerUuid, SummonerDataManager::loadFromDisk);
+    }
+
+    @Nullable
+    public static UUID findOwnerOfBoundEntity(@Nullable UUID entityUuid) {
+        if (entityUuid == null) {
+            return null;
+        }
+        for (Map.Entry<UUID, SummonerProfile> entry : PROFILES.entrySet()) {
+            if (entry.getValue().findDemonByEntityUuid(entityUuid) != null) {
+                return entry.getKey();
+            }
+        }
+        return null;
     }
 
     private static SummonerProfile loadFromDisk(UUID playerUuid) {
@@ -125,5 +200,6 @@ public class SummonerDataManager {
             saveProfile(uuid);
         }
         saveClaimedVillages();
+        saveFurnishedVillages();
     }
 }

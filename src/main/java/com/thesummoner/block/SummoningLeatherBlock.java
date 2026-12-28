@@ -8,7 +8,6 @@ import com.thesummoner.entity.EtherDemonEntity;
 import com.thesummoner.entity.LesserMiteEntity;
 import com.thesummoner.entity.SalamanderEntity;
 import com.thesummoner.entity.SummonableDemon;
-import com.thesummoner.item.OrcSummoningScrollItem;
 import com.thesummoner.item.SpeciesScrollItem;
 import com.thesummoner.item.SummoningLeatherItem;
 import com.thesummoner.network.ModNetworking;
@@ -58,14 +57,10 @@ public class SummoningLeatherBlock extends Block {
             if (level.isClientSide() || !(player instanceof ServerPlayer serverPlayer) || !(level instanceof ServerLevel serverLevel)) {
                 return InteractionResult.SUCCESS;
             }
-            return speciesScroll.bindOnPentacle(serverPlayer, serverLevel, pos, stack);
-        }
-
-        if (stack.getItem() instanceof OrcSummoningScrollItem) {
-            if (level.isClientSide() || !(player instanceof ServerPlayer serverPlayer) || !(level instanceof ServerLevel serverLevel)) {
-                return InteractionResult.SUCCESS;
+            if (com.thesummoner.item.ScrollBond.isBound(stack)) {
+                return com.thesummoner.demon.DemonVessel.toggle(serverPlayer, serverLevel, stack);
             }
-            return performPentacleBindingRitual(serverPlayer, serverLevel, pos, stack);
+            return speciesScroll.bindOnPentacle(serverPlayer, serverLevel, pos, stack);
         }
 
         if (stack.isEmpty()) {
@@ -83,9 +78,7 @@ public class SummoningLeatherBlock extends Block {
 
         SummonerProfile profile = SummonerDataManager.getProfile(serverPlayer.getUUID());
         if (!profile.hasDemon()) {
-            serverPlayer.sendSystemMessage(Component.literal(
-                    "§eVocê ainda não possui demônios vinculados. Use um §6Pergaminho de Invocação Orc §esobre o pentáculo estendido para realizar o ritual."
-            ));
+            serverPlayer.sendSystemMessage(Component.translatable("msg.the_summoner.leather.need_scroll"));
             return InteractionResult.FAIL;
         }
 
@@ -102,7 +95,7 @@ public class SummoningLeatherBlock extends Block {
             }
 
             if (materializedMobs.isEmpty()) {
-                serverPlayer.sendSystemMessage(Component.literal("§eNenhuma conjuração está materializada no momento para alterar postura."));
+                serverPlayer.sendSystemMessage(Component.translatable("msg.the_summoner.leather.none_out"));
                 return InteractionResult.FAIL;
             }
 
@@ -123,11 +116,9 @@ public class SummoningLeatherBlock extends Block {
 
             spawnPentacleRingParticles(serverLevel, pos);
             serverLevel.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.85F, newStaying ? 0.9F : 1.3F);
-            serverPlayer.sendSystemMessage(Component.literal(
-                    newStaying
-                            ? "§eTodas as conjurações materializadas (" + materializedMobs.size() + ") agora estão aguardando posição."
-                            : "§aTodas as conjurações materializadas (" + materializedMobs.size() + ") voltaram a seguir você."
-            ));
+            serverPlayer.sendSystemMessage(Component.translatable(
+                    newStaying ? "msg.the_summoner.leather.stay" : "msg.the_summoner.leather.follow",
+                    materializedMobs.size()));
             return InteractionResult.SUCCESS;
         }
 
@@ -145,6 +136,7 @@ public class SummoningLeatherBlock extends Block {
             for (int i = 0; i < demons.size(); i++) {
                 BoundDemon demon = demons.get(i);
                 if (!demon.isInfused()) continue;
+                if (demon.isOnResummonCooldown()) continue;
 
                 if (!profile.consumeMana(5)) {
                     outOfMana = true;
@@ -166,7 +158,7 @@ public class SummoningLeatherBlock extends Block {
             }
 
             if (summonedCount == 0) {
-                serverPlayer.sendSystemMessage(Component.literal("§cMana insuficiente para abrir o pentáculo (necessário: 5 Mana por conjuração)."));
+                serverPlayer.sendSystemMessage(Component.translatable("msg.the_summoner.leather.mana"));
                 return InteractionResult.FAIL;
             }
 
@@ -177,13 +169,9 @@ public class SummoningLeatherBlock extends Block {
             serverLevel.playSound(null, pos, SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.PLAYERS, 0.95F, 1.15F);
 
             if (outOfMana) {
-                serverPlayer.sendSystemMessage(Component.literal(
-                        "§dO pentáculo brilha e materializa §f" + summonedCount + " §dconjuração(ões), mas sua Mana acabou antes de chamar o restante!"
-                ));
+                serverPlayer.sendSystemMessage(Component.translatable("msg.the_summoner.leather.summon_partial", summonedCount));
             } else {
-                serverPlayer.sendSystemMessage(Component.literal(
-                        "§dO pentáculo brilha em violeta e materializa §f" + summonedCount + " §dconjuração(ões) sobre o couro!"
-                ));
+                serverPlayer.sendSystemMessage(Component.translatable("msg.the_summoner.leather.summon_all", summonedCount));
             }
             return InteractionResult.SUCCESS;
         }
@@ -193,9 +181,7 @@ public class SummoningLeatherBlock extends Block {
                 serverPlayer, serverLevel, profile, pos.getX() + 0.5D, pos.getY() + 0.15D, pos.getZ() + 0.5D
         );
         spawnPentacleRingParticles(serverLevel, pos);
-        serverPlayer.sendSystemMessage(Component.literal(
-                "§bInfusão concluída: §f" + recalled + " §bconjuração(ões) retornaram à sua consciência para descansar e regenerar vida."
-        ));
+        serverPlayer.sendSystemMessage(Component.translatable("msg.the_summoner.leather.infuse", recalled));
         return InteractionResult.SUCCESS;
     }
 
@@ -254,10 +240,10 @@ public class SummoningLeatherBlock extends Block {
         serverPlayer.sendSystemMessage(Component.literal(
                 "§5✦ Ritual do Pentáculo concluído! §6" + demonName + " §7(" + speciesLabel + ") §avinculou-se à sua alma (+35 XP Arcano)!"
         ));
+        com.thesummoner.academy.AcademyQuest.onBind(serverPlayer);
+        com.thesummoner.academy.AcademyQuest.onSummon(serverPlayer);
 
-        if (!serverPlayer.getAbilities().instabuild) {
-            scrollStack.shrink(1);
-        }
+        com.thesummoner.item.ScrollBond.bind(scrollStack, bound);
         return InteractionResult.SUCCESS;
     }
 
@@ -285,6 +271,19 @@ public class SummoningLeatherBlock extends Block {
         var maxHpAttr = mob.getAttribute(Attributes.MAX_HEALTH);
         if (maxHpAttr != null) {
             maxHpAttr.setBaseValue(demon.getMaxHealth());
+        }
+        var attackAttr = mob.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (attackAttr != null) {
+            attackAttr.setBaseValue(2.0D + demon.getDemonClass() * 1.5D + Math.max(0, demon.getLevel() - 1) * 0.35D);
+        }
+        if (mob instanceof SalamanderEntity salamander) {
+            salamander.applyCombatLevel(demon.getLevel());
+            mob.setCustomName(Component.literal(colorPrefix + demon.getName()));
+            mob.setCustomNameVisible(true);
+        } else if (mob instanceof LesserMiteEntity mite) {
+            mite.applyCombatLevel(demon.getLevel());
+            mob.setCustomName(Component.literal(colorPrefix + demon.getName()));
+            mob.setCustomNameVisible(true);
         }
         mob.setHealth(Math.min(demon.getMaxHealth(), demon.getHealth()));
         mob.setCustomName(Component.literal(colorPrefix + demon.getName()));

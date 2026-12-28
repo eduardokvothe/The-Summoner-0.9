@@ -37,6 +37,10 @@ public class OrcSummoningScrollItem extends Item {
             return InteractionResult.SUCCESS;
         }
 
+        if (ScrollBond.isBound(stack)) {
+            return com.thesummoner.demon.DemonVessel.toggle(serverPlayer, serverLevel, stack);
+        }
+
         SummonerProfile profile = SummonerDataManager.getProfile(serverPlayer.getUUID());
         boolean summonMite = serverPlayer.isShiftKeyDown();
 
@@ -98,9 +102,11 @@ public class OrcSummoningScrollItem extends Item {
                 "§5'Di rah go mai lo fa lo go rah lo...' §aUm orbe azul irrompe e §6" + demonName + " §7(" + speciesLabel + ") §avincula-se à sua alma!"
         ));
 
-        if (!serverPlayer.getAbilities().instabuild) {
-            stack.shrink(1);
-        }
+        ScrollBond.bind(stack, bound);
+        serverPlayer.sendSystemMessage(Component.literal(
+                "§7O pergaminho agora é a casa de §f" + demonName + "§7. Use-o de novo para chamá-lo ou recolhê-lo."));
+        com.thesummoner.academy.AcademyQuest.onBind(serverPlayer);
+        com.thesummoner.academy.AcademyQuest.onSummon(serverPlayer);
         return InteractionResult.SUCCESS;
     }
 
@@ -110,84 +116,15 @@ public class OrcSummoningScrollItem extends Item {
             return InteractionResult.SUCCESS;
         }
 
-        if (!(target instanceof SummonableDemon wildDemon)) {
-            return InteractionResult.PASS;
+        if (target instanceof com.thesummoner.entity.SummonableDemon summon && summon.isOwnedBy(serverPlayer)) {
+            return com.thesummoner.demon.DemonVessel.recallByEntity(serverPlayer, serverLevel, target)
+                    ? InteractionResult.SUCCESS : InteractionResult.FAIL;
         }
-
-        if (wildDemon.isTamed()) {
-            serverPlayer.sendSystemMessage(Component.literal("§eEste demônio já está vinculado a um Invocador."));
+        if (ScrollBond.isBound(stack)) {
+            serverPlayer.sendSystemMessage(Component.literal("§eEste pergaminho já é a casa de um demônio."));
             return InteractionResult.FAIL;
         }
 
-        if (target instanceof SalamanderEntity orcDemon && orcDemon.isOrcBound()) {
-            serverPlayer.sendSystemMessage(Component.literal("§cEste demônio está ligado a um Orc. O vínculo precisa ser rompido primeiro."));
-            return InteractionResult.FAIL;
-        }
-
-        String species = wildDemon.getSpeciesId();
-        var entry = DemonSpeciesRegistry.getById(species);
-        if (entry == null) {
-            return InteractionResult.PASS;
-        }
-        boolean isMite = species.equals("the_summoner:lesser_mite");
-        int demonClass = entry.demonClass();
-        String speciesLabel = entry.name() + " (Classe " + demonClass + ")";
-        String baseName = isMite ? "Ácaro" : species.equals("the_summoner:salamander") ? "Ignatius" : entry.name();
-
-        SummonerProfile profile = SummonerDataManager.getProfile(serverPlayer.getUUID());
-        if (profile.getDemonCount() >= SummonerProfile.MAX_DEMON_SLOTS) {
-            serverPlayer.sendSystemMessage(Component.literal(
-                    "§cLimite máximo de " + SummonerProfile.MAX_DEMON_SLOTS + " demônios vinculados atingido!"
-            ));
-            return InteractionResult.FAIL;
-        }
-
-        if (!profile.canBindDemon(demonClass)) {
-            serverPlayer.sendSystemMessage(Component.literal(
-                    String.format(
-                            "§cPlenitude insuficiente para capturar %s! Necessário: %d | Disponível: %d/%d.",
-                            speciesLabel,
-                            demonClass,
-                            profile.getRemainingFulfilment(),
-                            profile.getFulfilmentLevel()
-                    )
-            ));
-            return InteractionResult.FAIL;
-        }
-
-        float healthRatio = target.getHealth() / target.getMaxHealth();
-        double captureChance = isMite
-                ? Math.min(1.0D, Math.max(0.80D, 1.35D - healthRatio * 0.5D))
-                : Math.min(0.95D, Math.max(0.35D, 1.15D - healthRatio));
-
-        if (serverLevel.getRandom().nextDouble() <= captureChance) {
-            String demonName = profile.generateDefaultDemonName(species, baseName);
-            wildDemon.setOwner(serverPlayer);
-            target.setCustomName(Component.literal((isMite ? "§b" : "§6") + demonName));
-            target.setCustomNameVisible(true);
-
-            BoundDemon bound = profile.bindDemon(species, demonName, demonClass, target.getHealth(), target.getMaxHealth(), false);
-            bound.setActiveEntityUuid(target.getUUID());
-            profile.addSpellExperience(35);
-            SummonerDataManager.saveProfile(serverPlayer.getUUID());
-            ModNetworking.syncProfile(serverPlayer, profile);
-
-            serverLevel.sendParticles(ParticleTypes.WITCH, target.getX(), target.getY() + 0.4D, target.getZ(), 35, 0.3D, 0.3D, 0.3D, 0.1D);
-            serverLevel.playSound(null, target.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.9F, 1.2F);
-            serverPlayer.sendSystemMessage(Component.literal(
-                    "§aHarnessing concluído! §6" + demonName + " §7(" + speciesLabel + ") §afoi vinculado ao seu pentáculo."
-            ));
-
-            if (!serverPlayer.getAbilities().instabuild) {
-                stack.shrink(1);
-            }
-        } else {
-            serverLevel.sendParticles(ParticleTypes.SMOKE, target.getX(), target.getY() + 0.4D, target.getZ(), 20, 0.3D, 0.3D, 0.3D, 0.05D);
-            serverLevel.playSound(null, target.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.8F, 0.9F);
-            serverPlayer.sendSystemMessage(Component.literal(
-                    String.format("§cO demônio resistiu ao vínculo! (Chance atual: %.0f%% — enfraqueça-o primeiro!)", captureChance * 100)
-            ));
-        }
-        return InteractionResult.SUCCESS;
+        return com.thesummoner.demon.DemonCapture.tryCapture(serverPlayer, serverLevel, target, stack, null);
     }
 }

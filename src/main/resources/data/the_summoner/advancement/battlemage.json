@@ -1,0 +1,12 @@
+{
+  "parent": "the_summoner:vocans_novice",
+  "criteria": { "done": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "description": { "translate": "advancements.the_summoner.battlemage.description" },
+    "icon": { "id": "the_summoner:battlemage_chestplate" },
+    "frame": "goal",
+    "title": { "translate": "advancements.the_summoner.battlemage.title" }
+  },
+  "requirements": [["done"]],
+  "sends_telemetry_event": false
+}

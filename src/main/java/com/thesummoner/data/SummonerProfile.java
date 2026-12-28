@@ -3,8 +3,10 @@ package com.thesummoner.data;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -15,9 +17,23 @@ public class SummonerProfile {
     private int fulfilmentLevel = 5;
     private int xpPoints = 0;
     private int mana = 0;
+    private boolean manaShield = false;
 
     private List<BoundDemon> boundDemons = new ArrayList<>();
     private Set<String> discoveredSpecies = new LinkedHashSet<>();
+
+    private int academyRank = AcademyCatalog.RANK_NONE;
+    private List<String> completedMissions = new ArrayList<>();
+    private List<String> activeMissions = new ArrayList<>();
+    private Map<String, Integer> missionProgress = new LinkedHashMap<>();
+    private int academyArenaWins = 0;
+    private boolean academySummoned = false;
+    private boolean academyRecalled = false;
+    private boolean academyStudied = false;
+    private Set<String> metProfessors = new LinkedHashSet<>();
+    private String bountyType = "";
+    private int bountyGoal = 0;
+    private int bountyProgress = 0;
 
     // Campos legados da v0.3.x para migração automática sem perda de progresso
     private boolean hasDemon = false;
@@ -39,6 +55,24 @@ public class SummonerProfile {
         }
         if (this.boundDemons == null) {
             this.boundDemons = new ArrayList<>();
+        }
+        if (this.completedMissions == null) {
+            this.completedMissions = new ArrayList<>();
+        }
+        if (this.activeMissions == null) {
+            this.activeMissions = new ArrayList<>();
+        }
+        if (this.missionProgress == null) {
+            this.missionProgress = new LinkedHashMap<>();
+        }
+        if (this.metProfessors == null) {
+            this.metProfessors = new LinkedHashSet<>();
+        }
+        if (this.bountyType == null) {
+            this.bountyType = "";
+        }
+        if (this.academyRank < AcademyCatalog.RANK_NONE || this.academyRank > AcademyCatalog.RANK_MASTER) {
+            this.academyRank = AcademyCatalog.RANK_NONE;
         }
 
         // Migração automática de saves antigos v0.3.x
@@ -87,7 +121,7 @@ public class SummonerProfile {
 
     public static float calculateMaxHealthForSpecies(String species, int level) {
         var entry = DemonSpeciesRegistry.getById(species);
-        if (entry != null && !species.endsWith("salamander") && !species.endsWith("mite") || "the_summoner:scarab_mite".equals(species)) {
+        if (entry != null && !"the_summoner:salamander".equals(species) && !"the_summoner:lesser_mite".equals(species)) {
             return 12.0F + entry.demonClass() * 8.0F + (level - 1) * 2.0F;
         }
         int extraLevels = Math.max(0, level - 1);
@@ -144,6 +178,14 @@ public class SummonerProfile {
         if (this.mana < amount) return false;
         this.mana -= amount;
         return true;
+    }
+
+    public boolean isManaShield() {
+        return manaShield;
+    }
+
+    public void setManaShield(boolean manaShield) {
+        this.manaShield = manaShield;
     }
 
     public void addSpellExperience(int amount) {
@@ -215,6 +257,19 @@ public class SummonerProfile {
     }
 
     @Nullable
+    public BoundDemon findDemonByBondId(@Nullable String bondId) {
+        if (bondId == null || bondId.isBlank()) {
+            return null;
+        }
+        for (BoundDemon demon : boundDemons) {
+            if (bondId.equals(demon.getBondId())) {
+                return demon;
+            }
+        }
+        return null;
+    }
+
+    @Nullable
     public BoundDemon findDemonByEntityUuid(@Nullable UUID entityUuid) {
         if (entityUuid == null) return null;
         for (BoundDemon demon : boundDemons) {
@@ -255,5 +310,132 @@ public class SummonerProfile {
             this.discoveredSpecies = new LinkedHashSet<>();
         }
         return discoveredSpecies;
+    }
+
+    public int getAcademyRank() {
+        return academyRank;
+    }
+
+    public void setAcademyRank(int academyRank) {
+        this.academyRank = Math.max(AcademyCatalog.RANK_NONE, Math.min(AcademyCatalog.RANK_MASTER, academyRank));
+    }
+
+    public List<String> getCompletedMissions() {
+        if (completedMissions == null) {
+            completedMissions = new ArrayList<>();
+        }
+        return completedMissions;
+    }
+
+    public List<String> getActiveMissions() {
+        if (activeMissions == null) {
+            activeMissions = new ArrayList<>();
+        }
+        return activeMissions;
+    }
+
+    public Map<String, Integer> getMissionProgress() {
+        if (missionProgress == null) {
+            missionProgress = new LinkedHashMap<>();
+        }
+        return missionProgress;
+    }
+
+    public int progressOf(String missionId) {
+        return getMissionProgress().getOrDefault(missionId, 0);
+    }
+
+    public void setProgress(String missionId, int value) {
+        getMissionProgress().put(missionId, Math.max(0, value));
+    }
+
+    public boolean hasCompleted(String missionId) {
+        return getCompletedMissions().contains(missionId);
+    }
+
+    public boolean isMissionActive(String missionId) {
+        return getActiveMissions().contains(missionId);
+    }
+
+    public int getAcademyArenaWins() {
+        return academyArenaWins;
+    }
+
+    public void addAcademyArenaWin() {
+        this.academyArenaWins++;
+    }
+
+    public boolean isAcademySummoned() {
+        return academySummoned;
+    }
+
+    public void setAcademySummoned(boolean academySummoned) {
+        this.academySummoned = academySummoned;
+    }
+
+    public boolean isAcademyRecalled() {
+        return academyRecalled;
+    }
+
+    public void setAcademyRecalled(boolean academyRecalled) {
+        this.academyRecalled = academyRecalled;
+    }
+
+    public boolean isAcademyStudied() {
+        return academyStudied;
+    }
+
+    public void setAcademyStudied(boolean academyStudied) {
+        this.academyStudied = academyStudied;
+    }
+
+    public boolean hasMetProfessor(String professor) {
+        if (metProfessors == null) {
+            metProfessors = new LinkedHashSet<>();
+        }
+        return metProfessors.contains(professor);
+    }
+
+    public void markMetProfessor(String professor) {
+        if (metProfessors == null) {
+            metProfessors = new LinkedHashSet<>();
+        }
+        metProfessors.add(professor);
+    }
+
+    public String getBountyType() {
+        return bountyType == null ? "" : bountyType;
+    }
+
+    public int getBountyGoal() {
+        return bountyGoal;
+    }
+
+    public int getBountyProgress() {
+        return bountyProgress;
+    }
+
+    public boolean isBountyComplete() {
+        return bountyGoal > 0 && bountyProgress >= bountyGoal;
+    }
+
+    public void setBounty(String type, int goal) {
+        this.bountyType = type;
+        this.bountyGoal = Math.max(1, goal);
+        this.bountyProgress = 0;
+    }
+
+    public void addBountyProgress(int amount) {
+        this.bountyProgress = Math.min(Math.max(this.bountyGoal, 0), this.bountyProgress + Math.max(0, amount));
+    }
+
+    public void clearBounty() {
+        this.bountyType = "";
+        this.bountyGoal = 0;
+        this.bountyProgress = 0;
+    }
+
+    public void addFulfilment(int amount) {
+        this.fulfilmentLevel = Math.min(100, this.fulfilmentLevel + Math.max(0, amount));
     }
 }

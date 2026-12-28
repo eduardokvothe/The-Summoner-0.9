@@ -5,8 +5,10 @@ import com.thesummoner.network.SyncSummonerProfilePayload;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public class ClientSummonerCache {
@@ -15,17 +17,29 @@ public class ClientSummonerCache {
     private static int xpPoints = 0;
     private static int mana = 0;
     private static int maxMana = 0;
+    private static boolean manaShield = false;
 
     private static final List<BoundDemon> BOUND_DEMONS = new ArrayList<>();
     private static final Set<String> DISCOVERED_SPECIES = new LinkedHashSet<>();
+    private static int academyRank = 0;
+    private static int academyArenaWins = 0;
+    private static final List<String> COMPLETED_MISSIONS = new ArrayList<>();
+    private static final List<String> ACTIVE_MISSIONS = new ArrayList<>();
+    private static final Map<String, Integer> MISSION_PROGRESS = new LinkedHashMap<>();
 
     public static void reset() {
         fulfilmentLevel = 5;
         xpPoints = 0;
         mana = 0;
         maxMana = 0;
+        manaShield = false;
         BOUND_DEMONS.clear();
         DISCOVERED_SPECIES.clear();
+        academyRank = 0;
+        academyArenaWins = 0;
+        COMPLETED_MISSIONS.clear();
+        ACTIVE_MISSIONS.clear();
+        MISSION_PROGRESS.clear();
     }
 
     public static void update(SyncSummonerProfilePayload payload) {
@@ -33,12 +47,23 @@ public class ClientSummonerCache {
         xpPoints = payload.xpPoints();
         mana = payload.mana();
         maxMana = payload.maxMana();
+        manaShield = payload.manaShield();
 
         BOUND_DEMONS.clear();
         BOUND_DEMONS.addAll(payload.boundDemons());
 
         DISCOVERED_SPECIES.clear();
         DISCOVERED_SPECIES.addAll(payload.discoveredSpecies());
+        academyRank = payload.academyRank();
+        academyArenaWins = payload.academyArenaWins();
+        COMPLETED_MISSIONS.clear();
+        COMPLETED_MISSIONS.addAll(payload.completedMissions());
+        ACTIVE_MISSIONS.clear();
+        ACTIVE_MISSIONS.addAll(payload.activeMissions());
+        MISSION_PROGRESS.clear();
+        for (int i = 0; i < payload.missionProgressKeys().size(); i++) {
+            MISSION_PROGRESS.put(payload.missionProgressKeys().get(i), payload.missionProgressValues().get(i));
+        }
         for (BoundDemon d : BOUND_DEMONS) {
             if (d.getSpecies() != null) {
                 DISCOVERED_SPECIES.add(d.getSpecies());
@@ -50,6 +75,7 @@ public class ClientSummonerCache {
     public static int getXpPoints() { return xpPoints; }
     public static int getMana() { return mana; }
     public static int getMaxMana() { return maxMana; }
+    public static boolean isManaShield() { return manaShield; }
 
     public static boolean hasDemon() {
         return !BOUND_DEMONS.isEmpty();
@@ -97,5 +123,33 @@ public class ClientSummonerCache {
 
     public static int getDiscoveredCount() {
         return DISCOVERED_SPECIES.size();
+    }
+
+    public static int getAcademyRank() {
+        return academyRank;
+    }
+
+    public static int getAcademyArenaWins() {
+        return academyArenaWins;
+    }
+
+    public static boolean hasCompleted(String missionId) {
+        return COMPLETED_MISSIONS.contains(missionId);
+    }
+
+    public static boolean isMissionActive(String missionId) {
+        return ACTIVE_MISSIONS.contains(missionId);
+    }
+
+    public static int progressOf(String missionId) {
+        return MISSION_PROGRESS.getOrDefault(missionId, 0);
+    }
+
+    public static List<String> getActiveMissions() {
+        return List.copyOf(ACTIVE_MISSIONS);
+    }
+
+    public static int getCompletedMissionCount() {
+        return COMPLETED_MISSIONS.size();
     }
 }

@@ -1,0 +1,11 @@
+{
+  "parent": "the_summoner:root",
+  "criteria": { "done": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "description": { "translate": "advancements.the_summoner.demonologist.description" },
+    "icon": { "id": "minecraft:book" },
+    "title": { "translate": "advancements.the_summoner.demonologist.title" }
+  },
+  "requirements": [["done"]],
+  "sends_telemetry_event": false
+}

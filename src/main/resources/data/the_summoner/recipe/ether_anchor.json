@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AOA",
+    "OLO",
+    "AOA"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "O": "minecraft:obsidian",
+    "L": "the_summoner:summoning_leather"
+  },
+  "result": {
+    "id": "the_summoner:ether_anchor",
+    "count": 1
+  }
+}

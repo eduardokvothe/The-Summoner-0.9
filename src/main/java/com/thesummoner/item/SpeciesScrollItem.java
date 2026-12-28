@@ -15,6 +15,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -40,12 +41,19 @@ public class SpeciesScrollItem extends Item {
         if (level.isClientSide() || !(player instanceof ServerPlayer serverPlayer) || !(level instanceof ServerLevel serverLevel)) {
             return InteractionResult.SUCCESS;
         }
-        return bind(serverPlayer, serverLevel, player.getItemInHand(hand),
+        ItemStack stack = player.getItemInHand(hand);
+        if (ScrollBond.isBound(stack)) {
+            return com.thesummoner.demon.DemonVessel.toggle(serverPlayer, serverLevel, stack);
+        }
+        return bind(serverPlayer, serverLevel, stack,
                 player.getX() + 1.1D, player.getY(), player.getZ() + 1.1D, 25);
     }
 
     /** Ritual sobre o Couro de Invocacao estendido (XP Arcano maior). */
     public InteractionResult bindOnPentacle(ServerPlayer player, ServerLevel level, BlockPos pos, ItemStack stack) {
+        if (ScrollBond.isBound(stack)) {
+            return com.thesummoner.demon.DemonVessel.toggle(player, level, stack);
+        }
         InteractionResult result = bind(player, level, stack, pos.getX() + 0.5D, pos.getY() + 0.1D, pos.getZ() + 0.5D, 35);
         if (result == InteractionResult.SUCCESS) {
             SummoningLeatherBlock.spawnPentacleRingParticles(level, pos);
@@ -61,14 +69,13 @@ public class SpeciesScrollItem extends Item {
         }
         SummonerProfile profile = SummonerDataManager.getProfile(player.getUUID());
         if (profile.getDemonCount() >= SummonerProfile.MAX_DEMON_SLOTS) {
-            player.sendSystemMessage(Component.literal(
-                    "§cLimite máximo de " + SummonerProfile.MAX_DEMON_SLOTS + " demônios vinculados atingido!"));
+            player.sendSystemMessage(Component.translatable("msg.the_summoner.bind.limit", SummonerProfile.MAX_DEMON_SLOTS));
             return InteractionResult.FAIL;
         }
         if (!profile.canBindDemon(entry.demonClass())) {
-            player.sendSystemMessage(Component.literal(String.format(
-                    "§cPlenitude insuficiente para vincular %s! Necessário: %d | Disponível: %d/%d. O pergaminho foi guardado.",
-                    entry.name(), entry.demonClass(), profile.getRemainingFulfilment(), profile.getFulfilmentLevel())));
+            player.sendSystemMessage(Component.translatable("msg.the_summoner.bind.fulfilment",
+                    Component.translatable(DemonSpeciesRegistry.translationKey(entry.id())),
+                    entry.demonClass(), profile.getRemainingFulfilment(), profile.getFulfilmentLevel()));
             return InteractionResult.FAIL;
         }
 
@@ -89,12 +96,28 @@ public class SpeciesScrollItem extends Item {
 
         level.sendParticles(ParticleTypes.PORTAL, x, y + 0.5D, z, 40, 0.4D, 0.4D, 0.4D, 0.15D);
         level.playSound(null, player.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0F, 0.85F);
-        player.sendSystemMessage(Component.literal(
-                "§5✦ §6" + demonName + " §7(" + entry.name() + ", Classe " + entry.demonClass() + ") §avincula-se à sua alma!"));
+        player.sendSystemMessage(Component.translatable("msg.the_summoner.bind.success",
+                demonName, Component.translatable(DemonSpeciesRegistry.translationKey(entry.id())), entry.demonClass()));
 
-        if (!player.getAbilities().instabuild) {
-            stack.shrink(1);
-        }
+        ScrollBond.bind(stack, bound);
+        player.sendSystemMessage(Component.translatable("msg.the_summoner.bind.scroll_home", demonName));
+        com.thesummoner.academy.AcademyQuest.onBind(player);
+        com.thesummoner.academy.AcademyQuest.onSummon(player);
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
+        if (player.level().isClientSide() || !(player instanceof ServerPlayer serverPlayer) || !(player.level() instanceof ServerLevel serverLevel)) {
+            return InteractionResult.SUCCESS;
+        }
+        if (target instanceof com.thesummoner.entity.SummonableDemon summon && summon.isOwnedBy(serverPlayer)) {
+            return com.thesummoner.demon.DemonVessel.recallByEntity(serverPlayer, serverLevel, target)
+                    ? InteractionResult.SUCCESS : InteractionResult.FAIL;
+        }
+        if (ScrollBond.isBound(stack)) {
+            return InteractionResult.PASS;
+        }
+        return com.thesummoner.demon.DemonCapture.tryCapture(serverPlayer, serverLevel, target, stack, this.species);
     }
 }

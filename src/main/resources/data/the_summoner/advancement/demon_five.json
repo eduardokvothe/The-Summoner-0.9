@@ -1,0 +1,12 @@
+{
+  "parent": "the_summoner:first_summon",
+  "criteria": { "done": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "description": { "translate": "advancements.the_summoner.demon_five.description" },
+    "icon": { "id": "the_summoner:scroll_phoenix" },
+    "frame": "goal",
+    "title": { "translate": "advancements.the_summoner.demon_five.title" }
+  },
+  "requirements": [["done"]],
+  "sends_telemetry_event": false
+}

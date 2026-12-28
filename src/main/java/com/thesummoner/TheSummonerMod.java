@@ -6,8 +6,17 @@ import com.thesummoner.data.SummonerDataManager;
 import com.thesummoner.data.SummonerProfile;
 import com.thesummoner.entity.LesserMiteEntity;
 import com.thesummoner.entity.SalamanderEntity;
+import com.thesummoner.demon.DemonBond;
+import com.thesummoner.demon.DemonCommand;
+import com.thesummoner.demon.DemonFrenzy;
+import com.thesummoner.demon.DemonVessel;
 import com.thesummoner.entity.SummonableDemon;
 import com.thesummoner.loot.VillageLootInjector;
+import com.thesummoner.academy.AcademyArena;
+import com.thesummoner.academy.AcademyQuest;
+import com.thesummoner.world.VillageAnnexPlacer;
+import com.thesummoner.world.EtherTravel;
+import com.thesummoner.world.VocansCampus;
 import com.thesummoner.network.ModNetworking;
 import com.thesummoner.registry.ModBlocks;
 import com.thesummoner.registry.ModEntities;
@@ -17,13 +26,20 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
@@ -37,6 +53,7 @@ public class TheSummonerMod implements ModInitializer {
 
     public static final String MOD_ID = "the_summoner";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+    public static final int SHIELD_DRAIN = 5;
     private static int tickCounter = 0;
 
     @Override
@@ -47,6 +64,13 @@ public class TheSummonerMod implements ModInitializer {
         ModNetworking.registerPayloads();
         ModNetworking.registerServerReceivers();
         VillageLootInjector.register();
+        com.thesummoner.world.VillageAvoidingPlacement.register();
+        VillageAnnexPlacer.register();
+        VocansCampus.register();
+        com.thesummoner.world.WorldExpeditionPlacer.register();
+        com.thesummoner.world.DemonHabitats.register();
+        com.thesummoner.demon.DemonEffects.register();
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> com.thesummoner.block.ManaLanternBlock.clearCooldowns());
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 SummonerCommand.register(dispatcher));
@@ -58,6 +82,7 @@ public class TheSummonerMod implements ModInitializer {
             ServerPlayer player = handler.getPlayer();
             SummonerProfile profile = SummonerDataManager.getProfile(player.getUUID());
             ModNetworking.syncProfile(player, profile);
+            com.thesummoner.advancement.SummonerAdvancements.checkProfile(player, profile);
         });
 
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
@@ -74,25 +99,103 @@ public class TheSummonerMod implements ModInitializer {
                     demon.setActiveEntityUuid(null);
                 }
             }
+            AcademyArena.clear(player);
+            DemonCommand.forget(player);
             SummonerDataManager.saveProfile(player.getUUID());
         });
 
+        UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+            if (hand != InteractionHand.MAIN_HAND || world.isClientSide()
+                    || !(player instanceof ServerPlayer serverPlayer) || !(world instanceof ServerLevel serverLevel)) {
+                return InteractionResult.PASS;
+            }
+            if (DemonCommand.isTargeting(serverPlayer) && entity instanceof LivingEntity) {
+                return InteractionResult.SUCCESS;
+            }
+            if (entity instanceof SummonableDemon summon && summon.isOwnedBy(serverPlayer)
+                    && DemonVessel.isSummoningScroll(serverPlayer.getMainHandItem())) {
+                if (DemonVessel.recallByEntity(serverPlayer, serverLevel, entity)) {
+                    return InteractionResult.SUCCESS;
+                }
+            }
+            if (entity instanceof SummonableDemon summon && summon.isOwnedBy(serverPlayer) && entity instanceof Mob mount
+                    && DemonBond.isRideable(summon.getSpeciesId()) && !serverPlayer.isShiftKeyDown()) {
+                serverPlayer.startRiding(mount);
+                return InteractionResult.SUCCESS;
+            }
+            return InteractionResult.PASS;
+        });
+
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+            if (entity instanceof ServerPlayer player) {
+                SummonerProfile profile = SummonerDataManager.getProfile(player.getUUID());
+                if (DemonBond.grantsFireImmunity(profile) && source.is(DamageTypeTags.IS_FIRE)) {
+                    player.clearFire();
+                    return false;
+                }
+            }
+            if (entity instanceof com.thesummoner.entity.EtherDemonEntity phoenix
+                    && phoenix.tryPhoenixRebirth(amount)) {
+                return false;
+            }
+            return true;
+        });
+
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamageTaken, damageTaken, blocked) -> {
+            if (entity instanceof com.thesummoner.entity.EtherDemonEntity barkling
+                    && barkling.getSpeciesId().endsWith(":barkling")
+                    && source.getDirectEntity() instanceof LivingEntity attacker
+                    && barkling.level() instanceof ServerLevel barkLevel
+                    && attacker != barkling
+                    && !(attacker instanceof SummonableDemon other && other.getSpeciesId().endsWith(":barkling"))
+                    && !(barkling.getOwnerUUID() != null && (barkling.getOwnerUUID().equals(attacker.getUUID())
+                    || attacker instanceof SummonableDemon ally && ally.getOwnerUUID() != null))) {
+                var look = barkling.getLookAngle();
+                var toward = attacker.position().subtract(barkling.position()).normalize();
+                if (look.x * toward.x + look.z * toward.z < 0.0D) {
+                    attacker.hurtServer(barkLevel, barkLevel.damageSources().mobAttack(barkling), 2.0F + barkling.getCombatLevel() * 0.15F);
+                    com.thesummoner.demon.DemonAbilities.meleeFlourish(barkLevel, barkling, attacker);
+                }
+            }
+            if (entity instanceof ServerPlayer player && source.getEntity() instanceof SummonableDemon) {
+                SummonerProfile profile = SummonerDataManager.getProfile(player.getUUID());
+                if (profile.isManaShield()) {
+                    profile.setManaShield(false);
+                    player.removeEffect(MobEffects.ABSORPTION);
+                    player.sendOverlayMessage(Component.translatable("msg.the_summoner.shield.torn"));
+                    ModNetworking.syncProfile(player, profile);
+                }
+            }
+        });
+
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
-            if (entity instanceof SummonableDemon defeatedDemon && defeatedDemon.getOwnerUUID() != null) {
-                UUID ownerId = defeatedDemon.getOwnerUUID();
-                SummonerProfile profile = SummonerDataManager.getProfile(ownerId);
-                BoundDemon bound = profile.findDemonByEntityUuid(entity.getUUID());
-                if (bound != null) {
-                    bound.setInfused(true);
-                    bound.setActiveEntityUuid(null);
-                    bound.setHealth(1.0F);
-                    SummonerDataManager.saveProfile(ownerId);
-                    ServerPlayer owner = defeatedDemon.getServerOwner();
-                    if (owner != null) {
-                        owner.sendSystemMessage(Component.literal(
-                                "§c✦ " + bound.getName() + " foi derrotado em batalha e retornou à sua consciência enfraquecido (1 HP)!"
-                        ));
-                        ModNetworking.syncProfile(owner, profile);
+            if (entity instanceof ServerPlayer deadPlayer) {
+                DemonFrenzy.onSummonerDeath(deadPlayer);
+                DemonCommand.clear(deadPlayer);
+                AcademyArena.clear(deadPlayer);
+            }
+
+            if (entity instanceof SummonableDemon defeatedDemon) {
+                if (defeatedDemon.isFrenzied()) {
+                    DemonFrenzy.finish(entity);
+                } else if (defeatedDemon.getOwnerUUID() != null) {
+                    UUID ownerId = defeatedDemon.getOwnerUUID();
+                    SummonerProfile profile = SummonerDataManager.getProfile(ownerId);
+                    BoundDemon bound = profile.findDemonByEntityUuid(entity.getUUID());
+                    if (bound != null) {
+                        ServerPlayer owner = defeatedDemon.getServerOwner();
+                        if (owner != null) {
+                            DemonFrenzy.dissipate(owner, bound);
+                        } else {
+                            bound.setInfused(true);
+                            bound.setActiveEntityUuid(null);
+                            bound.setHealth(1.0F);
+                            bound.setResummonCooldown(DemonFrenzy.RESUMMON_COOLDOWN);
+                        }
+                        SummonerDataManager.saveProfile(ownerId);
+                        if (owner != null) {
+                            ModNetworking.syncProfile(owner, profile);
+                        }
                     }
                 }
             }
@@ -112,16 +215,48 @@ public class TheSummonerMod implements ModInitializer {
                         }
                         killerEntity.setHealth(bound.getMaxHealth());
                         if (owner != null) {
-                            owner.sendSystemMessage(Component.literal(
-                                    "§6✦ " + bound.getName() + " subiu para o Nível " + bound.getLevel() + "!"
-                            ));
+                            owner.sendSystemMessage(Component.translatable(
+                                    "msg.the_summoner.demon.level_up", bound.getName(), bound.getLevel()));
+                            if (bound.getLevel() >= 5) {
+                                com.thesummoner.advancement.SummonerAdvancements.grant(owner, "demon_five");
+                            }
                         }
                     }
                     SummonerDataManager.saveProfile(ownerId);
                     if (owner != null) {
                         ModNetworking.syncProfile(owner, profile);
+                        AcademyQuest.onKill(owner, entity);
                     }
                 }
+            }
+
+            if (damageSource.getEntity() instanceof ServerPlayer killerPlayer
+                    && !(entity instanceof ServerPlayer)
+                    && !(entity instanceof SummonableDemon)) {
+                AcademyQuest.onKill(killerPlayer, entity);
+            }
+
+            if (entity instanceof SummonableDemon wild && wild.getOwnerUUID() == null
+                    && entity.level() instanceof ServerLevel dropLevel) {
+                String species = wild.getSpeciesId();
+                if (species.endsWith(":wraith") || species.endsWith(":gremlin")
+                        || species.endsWith(":manticore") || species.endsWith(":barghest")
+                        || species.endsWith(":drake")) {
+                    entity.spawnAtLocation(dropLevel, new net.minecraft.world.item.ItemStack(
+                            com.thesummoner.registry.ModItems.ETHER_SHARD, 1 + dropLevel.getRandom().nextInt(2)));
+                    if (damageSource.getEntity() instanceof ServerPlayer shardHunter) {
+                        com.thesummoner.academy.BountyBoard.onKill(shardHunter, "ether_shard");
+                    } else if (damageSource.getEntity() instanceof SummonableDemon hunter
+                            && hunter.getServerOwner() != null) {
+                        com.thesummoner.academy.BountyBoard.onKill(hunter.getServerOwner(), "ether_shard");
+                    }
+                }
+            }
+            if ((entity instanceof com.thesummoner.entity.OrcEntity || entity instanceof com.thesummoner.entity.GoblinEntity)
+                    && entity.level() instanceof ServerLevel orcLevel
+                    && orcLevel.getRandom().nextFloat() < 0.35F) {
+                entity.spawnAtLocation(orcLevel, new net.minecraft.world.item.ItemStack(
+                        com.thesummoner.registry.ModItems.ORC_TOKEN));
             }
         });
 
@@ -132,6 +267,7 @@ public class TheSummonerMod implements ModInitializer {
             }
 
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                EtherTravel.tickPlayer(player);
                 SummonerProfile profile = SummonerDataManager.getProfile(player.getUUID());
                 boolean dirty = false;
 
@@ -141,16 +277,36 @@ public class TheSummonerMod implements ModInitializer {
                     for (LivingEntity near : serverLevel.getEntitiesOfClass(LivingEntity.class, scanBox)) {
                         if (near instanceof SummonableDemon seen && profile.discoverSpecies(seen.getSpeciesId())) {
                             var entry = com.thesummoner.data.DemonSpeciesRegistry.getById(seen.getSpeciesId());
-                            player.sendSystemMessage(Component.literal("§d[Demonólogo] §fNova espécie catalogada: §b"
-                                    + (entry != null ? entry.name() : seen.getSpeciesId()) + " §7(Abra o Grimório com F)!"));
+                            player.sendSystemMessage(Component.translatable("msg.the_summoner.dex.new",
+                                    Component.translatable(com.thesummoner.data.DemonSpeciesRegistry.translationKey(seen.getSpeciesId()))));
+                            AcademyQuest.onDiscover(player);
                             dirty = true;
                         }
                     }
                 }
 
                 if (profile.hasDemon()) {
+                    if (DemonBond.grantsFireImmunity(profile)) {
+                        player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 40, 0, false, false));
+                        player.clearFire();
+                    }
+                    if (DemonBond.grantsPoisonImmunity(profile)) {
+                        player.removeEffect(MobEffects.POISON);
+                    }
+                    if (profile.isManaShield()) {
+                        if (!player.hasInfiniteMaterials() && !profile.consumeMana(SHIELD_DRAIN)) {
+                            profile.setManaShield(false);
+                            player.removeEffect(MobEffects.ABSORPTION);
+                            player.sendOverlayMessage(Component.translatable("msg.the_summoner.shield.empty"));
+                        } else {
+                            player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 40, 1, false, false));
+                        }
+                        dirty = true;
+                    }
+
                     int maxMana = profile.getMaxMana();
-                    if (profile.getMana() < maxMana) {
+                    // Enquanto o escudo está erguido, a mana não se regenera.
+                    if (profile.getMana() < maxMana && !profile.isManaShield()) {
                         // Sifão Etéreo: +1 Mana/s extra por cada Ácaro Menor infuso
                         int baseRegen = profile.hasAnyInfused() ? 3 : 2;
                         int siphonBonus = profile.getInfusedLesserMiteCount();
@@ -159,6 +315,10 @@ public class TheSummonerMod implements ModInitializer {
                     }
 
                     for (BoundDemon demon : profile.getBoundDemons()) {
+                        if (demon.isOnResummonCooldown()) {
+                            demon.setResummonCooldown(demon.getResummonCooldown() - 20);
+                            dirty = true;
+                        }
                         if (demon.isInfused()) {
                             if (demon.getHealth() < demon.getMaxHealth()) {
                                 demon.setHealth(Math.min(demon.getMaxHealth(), demon.getHealth() + 1.5F));
@@ -175,25 +335,7 @@ public class TheSummonerMod implements ModInitializer {
                         }
                     }
 
-                    if (ModItems.isSummonerItem(player.getMainHandItem()) || ModItems.isSummonerItem(player.getOffhandItem())) {
-                        int activeCount = 0;
-                        for (BoundDemon d : profile.getBoundDemons()) {
-                            if (!d.isInfused()) activeCount++;
-                        }
-                        String status = activeCount > 0
-                                ? (activeCount + "/" + profile.getDemonCount() + " Materializados")
-                                : "Todos Infusos";
-                        String hud = String.format(
-                                "§bMana: %d/%d §8| §dPlenitude: %d/%d §8| §6Conjurações: %d/6 §7[%s]",
-                                profile.getMana(),
-                                profile.getMaxMana(),
-                                profile.getUsedFulfilment(),
-                                profile.getFulfilmentLevel(),
-                                profile.getDemonCount(),
-                                status
-                        );
-                        player.sendSystemMessage(Component.literal(hud), true);
-                    }
+                    // A barra de mana e o painel do demônio agora ficam no HUD do cliente.
                 }
 
                 if (dirty) {
@@ -202,7 +344,9 @@ public class TheSummonerMod implements ModInitializer {
             }
         });
 
-        LOGGER.info("The Summoner v0.9.0 (Vocans, acampamentos e pergaminhos) inicializado com sucesso!");
+        LOGGER.info("The Summoner v{} inicializado com sucesso!",
+                net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(MOD_ID)
+                        .map(mod -> mod.getMetadata().getVersion().getFriendlyString()).orElse("?"));
     }
 
     @Nullable

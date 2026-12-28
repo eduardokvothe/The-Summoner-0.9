@@ -1,0 +1,11 @@
+{
+  "parent": "the_summoner:battlemage",
+  "criteria": { "done": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "description": { "translate": "advancements.the_summoner.ether_door.description" },
+    "icon": { "id": "the_summoner:ether_anchor" },
+    "title": { "translate": "advancements.the_summoner.ether_door.title" }
+  },
+  "requirements": [["done"]],
+  "sends_telemetry_event": false
+}

@@ -12,11 +12,18 @@ import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.client.input.KeyEvent;
 import com.thesummoner.TheSummonerClient;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class SummonerGrimoireScreen extends Screen {
 
@@ -26,9 +33,11 @@ public class SummonerGrimoireScreen extends Screen {
     private int activeTab = 0;
     private int selectedSummonIndex = 0;
     private int selectedDexIndex = 0;
+    private final Map<String, Entity> portraits = new HashMap<>();
+    private int nextPortraitId = -2;
 
     public SummonerGrimoireScreen() {
-        super(Component.literal("Grimório do Invocador"));
+        super(Component.translatable("gui.the_summoner.grimoire"));
     }
 
     @Override
@@ -49,23 +58,30 @@ public class SummonerGrimoireScreen extends Screen {
 
         this.addRenderableWidget(
                 Button.builder(
-                        Component.literal(activeTab == 0 ? "§6[Invocador]" : "Invocador"),
+                        Component.translatable("gui.the_summoner.grimoire.tab.invoker"),
                         btn -> switchTab(0)
-                ).bounds(left + 8, top + 24, 96, 18).build()
+                ).bounds(left + 8, top + 24, 78, 18).build()
         );
 
         this.addRenderableWidget(
                 Button.builder(
-                        Component.literal(activeTab == 1 ? "§6[Conjurações]" : "Conjurações"),
+                        Component.translatable("gui.the_summoner.grimoire.tab.summons"),
                         btn -> switchTab(1)
-                ).bounds(left + 108, top + 24, 102, 18).build()
+                ).bounds(left + 88, top + 24, 84, 18).build()
         );
 
         this.addRenderableWidget(
                 Button.builder(
-                        Component.literal(activeTab == 2 ? "§6[Demonólogo]" : "Demonólogo"),
+                        Component.translatable("gui.the_summoner.grimoire.tab.dex"),
                         btn -> switchTab(2)
-                ).bounds(left + 214, top + 24, 96, 18).build()
+                ).bounds(left + 174, top + 24, 80, 18).build()
+        );
+
+        this.addRenderableWidget(
+                Button.builder(
+                        Component.translatable("gui.the_summoner.grimoire.tab.vocans"),
+                        btn -> switchTab(3)
+                ).bounds(left + 256, top + 24, 60, 18).build()
         );
 
         this.addRenderableWidget(
@@ -99,14 +115,14 @@ public class SummonerGrimoireScreen extends Screen {
             List<DemonEntry> entries = DemonSpeciesRegistry.getAll();
             int gridX = left + 12;
             int gridY = top + 58;
-            int cardW = 35;
-            int cardH = 33;
-            int gap = 3;
+            int cardW = 22;
+            int cardH = 26;
+            int gap = 2;
 
             for (int i = 0; i < entries.size(); i++) {
                 final int idx = i;
-                int col = i % 5;
-                int row = i / 5;
+                int col = i % 8;
+                int row = i / 8;
                 int bx = gridX + col * (cardW + gap);
                 int by = gridY + row * (cardH + gap);
 
@@ -141,17 +157,14 @@ public class SummonerGrimoireScreen extends Screen {
         int top = (this.height - PANEL_HEIGHT) / 2;
 
         guiGraphics.fill(0, 0, this.width, this.height, 0x9908060C);
+        drawParchment(guiGraphics, left, top, PANEL_WIDTH, PANEL_HEIGHT);
 
-        guiGraphics.fill(left - 2, top - 2, left + PANEL_WIDTH + 2, top + PANEL_HEIGHT + 2, 0xFF6D28D9);
-        guiGraphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xF216111D);
-        drawBoxBorder(guiGraphics, left + 2, top + 2, PANEL_WIDTH - 4, PANEL_HEIGHT - 4, 0x88D97706);
-
-        guiGraphics.text(this.font, "§6✦ GRIMÓRIO DO INVOCADOR", left + 10, top + 8, 0xFFFBBF24, true);
-        guiGraphics.text(this.font, "§7[Tecla F]", left + PANEL_WIDTH - 76, top + 9, 0xFF9CA3AF, false);
+        guiGraphics.text(this.font, Component.translatable("gui.the_summoner.grimoire"), left + 12, top + 8, 0xFF5C3B1E, true);
+        guiGraphics.text(this.font, "[F]", left + PANEL_WIDTH - 36, top + 9, 0xFF6B4F2A, false);
 
         int contentTop = top + 46;
-        guiGraphics.fill(left + 8, contentTop, left + PANEL_WIDTH - 8, top + PANEL_HEIGHT - 8, 0xCC0E0B14);
-        drawBoxBorder(guiGraphics, left + 8, contentTop, PANEL_WIDTH - 16, PANEL_HEIGHT - 54, 0x667C3AED);
+        guiGraphics.fill(left + 8, contentTop, left + PANEL_WIDTH - 8, top + PANEL_HEIGHT - 8, 0x66D6C08A);
+        drawBoxBorder(guiGraphics, left + 8, contentTop, PANEL_WIDTH - 16, PANEL_HEIGHT - 54, 0x885C3B1E);
 
         super.extractRenderState(guiGraphics);
 
@@ -159,8 +172,10 @@ public class SummonerGrimoireScreen extends Screen {
             renderCharacterTab(guiGraphics, left, contentTop);
         } else if (activeTab == 1) {
             renderSummonsTab(guiGraphics, left, contentTop);
-        } else {
+        } else if (activeTab == 2) {
             renderDemonologistTab(guiGraphics, left, contentTop, mouseX, mouseY);
+        } else {
+            renderVocansTab(guiGraphics, left, contentTop);
         }
     }
 
@@ -170,8 +185,8 @@ public class SummonerGrimoireScreen extends Screen {
         int boxX2 = left + 106;
         int boxY2 = contentTop + 126;
 
-        guiGraphics.fill(boxX1, boxY1, boxX2, boxY2, 0xFF1A1426);
-        drawBoxBorder(guiGraphics, boxX1, boxY1, boxX2 - boxX1, boxY2 - boxY1, 0xAA9333EA);
+        guiGraphics.fill(boxX1, boxY1, boxX2, boxY2, 0xFFD6C08A);
+        drawBoxBorder(guiGraphics, boxX1, boxY1, boxX2 - boxX1, boxY2 - boxY1, 0xFF5C3B1E);
 
         Player player = this.minecraft != null ? this.minecraft.player : null;
         if (player != null) {
@@ -192,8 +207,8 @@ public class SummonerGrimoireScreen extends Screen {
                 ItemStack stack = player.getItemBySlot(armorSlots[i]);
                 int sx = boxX1 + 2 + (i * 22);
                 int sy = boxY2 + 18;
-                guiGraphics.fill(sx, sy, sx + 18, sy + 18, 0xFF231B33);
-                drawBoxBorder(guiGraphics, sx, sy, 18, 18, 0x66A855F7);
+                guiGraphics.fill(sx, sy, sx + 18, sy + 18, 0xFFE8D7A8);
+                drawBoxBorder(guiGraphics, sx, sy, 18, 18, 0xFF8B6914);
                 if (!stack.isEmpty()) {
                     guiGraphics.item(stack, sx + 1, sy + 1);
                 }
@@ -205,23 +220,23 @@ public class SummonerGrimoireScreen extends Screen {
 
         String playerName = player != null ? player.getName().getString() : "Invocador";
         int fulfilment = ClientSummonerCache.getFulfilmentLevel();
-        String rank = getSummonerRank(fulfilment);
+        String rank = academyRankLabel();
 
-        guiGraphics.text(this.font, "§f" + playerName + " §7— §d" + rank, infoX, y, 0xFFFFFFFF, true);
+        guiGraphics.text(this.font, playerName + " — " + rank, infoX, y, 0xFF3F2A14, true);
         y += 15;
 
         int usedCap = ClientSummonerCache.getUsedFulfilment();
         int freeCap = ClientSummonerCache.getRemainingFulfilment();
         guiGraphics.text(
                 this.font,
-                "§dPlenitude: §f" + fulfilment + " §7(Ocupada: §f" + usedCap + "/" + fulfilment + " §7• Livre: §a" + freeCap + "§7)",
+                "Plenitude: " + fulfilment + "  (" + usedCap + "/" + fulfilment + "  livre " + freeCap + ")",
                 infoX,
                 y,
-                0xFFE9D5FF,
+                0xFF5C3B1E,
                 false
         );
         y += 11;
-        drawProgressBar(guiGraphics, infoX, y, 206, 8, ClientSummonerCache.getXpPoints(), 100, 0xFF9333EA, "XP Arcano: " + ClientSummonerCache.getXpPoints() + "/100");
+        drawProgressBar(guiGraphics, infoX, y, 160, 8, ClientSummonerCache.getXpPoints(), 100, 0xFF9333EA, "XP Arcano: " + ClientSummonerCache.getXpPoints() + "/100");
         y += 15;
 
         int mana = ClientSummonerCache.getMana();
@@ -230,27 +245,27 @@ public class SummonerGrimoireScreen extends Screen {
         String siphonLabel = siphonBonus > 0 ? (" §3(+" + siphonBonus + " Mana/s Sifão)") : "";
         guiGraphics.text(
                 this.font,
-                "§bMana: §f" + mana + " / " + maxMana + siphonLabel,
+                "Mana: " + mana + " / " + maxMana + siphonLabel,
                 infoX,
                 y,
-                0xFFBAE6FD,
+                0xFF1E3A5F,
                 false
         );
         y += 11;
-        drawProgressBar(guiGraphics, infoX, y, 206, 8, mana, Math.max(1, maxMana), 0xFF0284C7, maxMana > 0 ? (mana * 100 / maxMana) + "%" : "Sem vínculo");
+        drawProgressBar(guiGraphics, infoX, y, 160, 8, mana, Math.max(1, maxMana), 0xFF0284C7, maxMana > 0 ? (mana * 100 / maxMana) + "%" : "Sem vínculo");
         y += 16;
 
-        guiGraphics.fill(infoX, y, left + PANEL_WIDTH - 16, y + 1, 0x44A855F7);
+        guiGraphics.fill(infoX, y, left + PANEL_WIDTH - 16, y + 1, 0x885C3B1E);
         y += 5;
 
         List<BoundDemon> demons = ClientSummonerCache.getBoundDemons();
         if (!demons.isEmpty()) {
             guiGraphics.text(
                     this.font,
-                    "§6Conjurações Vinculadas: §f" + demons.size() + "/6",
+                    "Conjurações: " + demons.size() + "/6",
                     infoX,
                     y,
-                    0xFFFDE68A,
+                    0xFF5C3B1E,
                     false
             );
             y += 11;
@@ -260,10 +275,10 @@ public class SummonerGrimoireScreen extends Screen {
                 String st = d.isInfused() ? "§bInfuso" : "§aAtivo";
                 guiGraphics.text(
                         this.font,
-                        "§7• §f" + d.getName() + " §8(C" + d.getDemonClass() + " Nv." + d.getLevel() + ") " + st,
+                        "• " + d.getName() + " (C" + d.getDemonClass() + " Nv." + d.getLevel() + ") " + st,
                         infoX,
                         y,
-                        0xFFD1D5DB,
+                        0xFF3F2A14,
                         false
                 );
                 y += 10;
@@ -280,14 +295,17 @@ public class SummonerGrimoireScreen extends Screen {
                 y += 10;
             }
         } else {
-            guiGraphics.text(this.font, "§6Demônios Vinculados: §cNenhum (0/6)", infoX, y, 0xFFFCA5A5, false);
+            guiGraphics.text(this.font, "Demônios vinculados: nenhum (0/6)", infoX, y, 0xFF7F1D1D, false);
             y += 11;
-            guiGraphics.text(this.font, "§7Estenda o Couro no chão e use um Pergaminho.", infoX, y, 0xFF9CA3AF, false);
+            guiGraphics.text(this.font, Component.translatable("gui.the_summoner.grimoire.use_scroll"), infoX, y, 0xFF6B4F2A, false);
             y += 12;
         }
 
         y += 4;
-        guiGraphics.text(this.font, "§eDiário de Baker: §bWyrdlight §8(5) §7• §3Escudo §8(15)", infoX, y, 0xFFFEF08A, false);
+        guiGraphics.text(this.font, "Diário de Baker: Wyrdlight (5)  Escudo (15)", infoX, y, 0xFF7C4A12, false);
+        drawCircleStat(guiGraphics, left + PANEL_WIDTH - 52, contentTop + 18, "PL", String.valueOf(fulfilment));
+        drawCircleStat(guiGraphics, left + PANEL_WIDTH - 52, contentTop + 52, "MN", mana + "/" + maxMana);
+        drawCircleStat(guiGraphics, left + PANEL_WIDTH - 52, contentTop + 86, "PV", player != null ? String.valueOf((int) Math.ceil(player.getHealth())) : "-");
     }
 
     private void renderSummonsTab(GuiGraphicsExtractor guiGraphics, int left, int contentTop) {
@@ -295,14 +313,14 @@ public class SummonerGrimoireScreen extends Screen {
         if (demons.isEmpty()) {
             guiGraphics.centeredText(
                     this.font,
-                    Component.literal("§eVocê ainda não possui nenhuma conjuração vinculada."),
+                    Component.translatable("gui.the_summoner.grimoire.no_summons"),
                     left + PANEL_WIDTH / 2,
                     contentTop + 56,
                     0xFFFDE047
             );
             guiGraphics.centeredText(
                     this.font,
-                    Component.literal("§7Use um §6Pergaminho de Invocação §7para vincular o seu demônio."),
+                    Component.translatable("gui.the_summoner.grimoire.use_scroll"),
                     left + PANEL_WIDTH / 2,
                     contentTop + 72,
                     0xFF9CA3AF
@@ -327,42 +345,49 @@ public class SummonerGrimoireScreen extends Screen {
 
         DemonEntry entry = DemonSpeciesRegistry.getById(demon.getSpecies());
         if (entry != null) {
-            renderPixelSprite(guiGraphics, entry, boxX1 + 14, boxY1 + 22, 4, false);
+            renderDemonPortrait(guiGraphics, entry.id(), boxX1 + 4, boxY1 + 4, boxX2 - 4, boxY2 - 4, 0, 0);
         }
 
         int dLevel = demon.getLevel();
         int dClass = demon.getDemonClass();
         guiGraphics.text(this.font, (isMite ? "§b" : "§6") + demon.getName(), boxX1 + 2, boxY2 + 6, 0xFFFBBF24, true);
-        guiGraphics.text(this.font, "§eNível " + dLevel + " §7• Classe " + dClass, boxX1 + 2, boxY2 + 18, 0xFFE5E7EB, false);
+        guiGraphics.text(this.font, Component.translatable("gui.the_summoner.grimoire.level_class", dLevel, dClass), boxX1 + 2, boxY2 + 18, 0xFF3F2A14, false);
 
         int infoX = left + 116;
         int y = contentTop + 9;
 
-        String speciesTitle = entry != null ? entry.name() : demon.getSpecies();
+        String speciesTitle = entry != null
+                ? Component.translatable(DemonSpeciesRegistry.translationKey(entry.id())).getString()
+                : demon.getSpecies();
         guiGraphics.text(
                 this.font,
-                "§fEspécie: §6" + speciesTitle + " §8[" + (this.selectedSummonIndex + 1) + "/" + count + "]",
+                Component.translatable("gui.the_summoner.grimoire.species_line", speciesTitle,
+                        this.selectedSummonIndex + 1, count),
                 infoX,
                 y,
-                0xFFFFFFFF,
+                0xFF3F2A14,
                 false
         );
         y += 12;
 
-        String stateBadge = demon.isInfused() ? "§bInfuso (Regenerando)" : "§aMaterializado no Mundo";
-        guiGraphics.text(this.font, "§7Estado: " + stateBadge, infoX, y, 0xFFD1D5DB, false);
+        String stateBadge = Component.translatable(demon.isInfused()
+                ? "gui.the_summoner.grimoire.state_infused"
+                : "gui.the_summoner.grimoire.state_out").getString();
+        guiGraphics.text(this.font, Component.translatable("gui.the_summoner.grimoire.state", stateBadge), infoX, y, 0xFF5C3B1E, false);
         y += 11;
 
         int curHp = (int) Math.ceil(demon.getHealth());
         int maxHp = (int) Math.ceil(demon.getMaxHealth());
-        drawProgressBar(guiGraphics, infoX, y, 206, 8, curHp, Math.max(1, maxHp), 0xFFDC2626, "Vida: " + curHp + "/" + maxHp + " HP");
+        drawProgressBar(guiGraphics, infoX, y, 206, 8, curHp, Math.max(1, maxHp), 0xFFDC2626,
+                Component.translatable("gui.the_summoner.grimoire.hp", curHp, maxHp).getString());
         y += 11;
 
         int dXp = demon.getXp();
-        drawProgressBar(guiGraphics, infoX, y, 206, 8, dXp, 100, 0xFFD97706, "Nível " + dLevel + " — XP: " + dXp + "/100");
+        drawProgressBar(guiGraphics, infoX, y, 206, 8, dXp, 100, 0xFFD97706,
+                Component.translatable("gui.the_summoner.grimoire.xp", dLevel, dXp).getString());
         y += 13;
 
-        guiGraphics.text(this.font, "§6Habilidades & Traços da Conjuração:", infoX, y, 0xFFFBBF24, false);
+        guiGraphics.text(this.font, Component.translatable("gui.the_summoner.grimoire.skills"), infoX, y, 0xFF7C4A12, false);
         y += 11;
 
         if (entry != null) {
@@ -395,7 +420,7 @@ public class SummonerGrimoireScreen extends Screen {
 
         guiGraphics.text(
                 this.font,
-                "§dDemonólogo (Catálogo): §f" + discoveredCount + "/" + entries.size() + " Descobertos",
+                Component.translatable("gui.the_summoner.grimoire.dex_count", discoveredCount, entries.size()),
                 left + 14,
                 contentTop + 3,
                 0xFFE9D5FF,
@@ -404,17 +429,17 @@ public class SummonerGrimoireScreen extends Screen {
 
         int gridX = left + 12;
         int gridY = contentTop + 12;
-        int cardW = 35;
-        int cardH = 33;
-        int gap = 3;
+        int cardW = 22;
+        int cardH = 26;
+        int gap = 2;
 
         for (int i = 0; i < entries.size(); i++) {
             DemonEntry entry = entries.get(i);
             boolean discovered = ClientSummonerCache.isDiscovered(entry.id());
             boolean selected = (i == selectedDexIndex);
 
-            int col = i % 5;
-            int row = i / 5;
+            int col = i % 8;
+            int row = i / 8;
             int cx = gridX + col * (cardW + gap);
             int cy = gridY + row * (cardH + gap);
             boolean hovered = mouseX >= cx && mouseX < cx + cardW && mouseY >= cy && mouseY < cy + cardH;
@@ -424,14 +449,18 @@ public class SummonerGrimoireScreen extends Screen {
             drawBoxBorder(guiGraphics, cx, cy, cardW, cardH,
                     selected ? 0xFFFBBF24 : (hovered ? 0xFFA855F7 : (discovered ? 0xFF7C3AED : 0xFF374151)));
 
-            renderPixelSprite(guiGraphics, entry, cx + 14, cy + 4, 1, !discovered);
+            if (discovered) {
+                renderDemonPortrait(guiGraphics, entry.id(), cx + 1, cy + 1, cx + cardW - 1, cy + 17, mouseX, mouseY);
+            } else {
+                guiGraphics.centeredText(this.font, Component.literal("§8?"), cx + cardW / 2, cy + 6, 0xFF4B5563);
+            }
 
             String label = discovered ? ("#" + String.format("%02d", entry.number())) : "???";
             guiGraphics.centeredText(
                     this.font,
                     Component.literal(discovered ? "§f" + label : "§8" + label),
                     cx + cardW / 2,
-                    cy + 23,
+                    cy + 17,
                     discovered ? 0xFFFFFFFF : 0xFF4B5563
             );
         }
@@ -453,12 +482,18 @@ public class SummonerGrimoireScreen extends Screen {
         guiGraphics.fill(portraitX, portraitY, portraitX + 44, portraitY + 44, 0xFF0C0912);
         drawBoxBorder(guiGraphics, portraitX, portraitY, 44, 44, isUnlocked ? 0xFFF59E0B : 0xFF1F2937);
 
-        renderPixelSprite(guiGraphics, selected, portraitX + 6, portraitY + 6, 2, !isUnlocked);
+        if (isUnlocked) {
+            renderDemonPortrait(guiGraphics, selected.id(), portraitX + 1, portraitY + 1, portraitX + 43, portraitY + 43, mouseX, mouseY);
+        } else {
+            guiGraphics.centeredText(this.font, Component.literal("§8?"), portraitX + 22, portraitY + 18, 0xFF4B5563);
+        }
 
         if (isUnlocked) {
             guiGraphics.text(this.font, "§6#" + String.format("%02d", selected.number()), portraitX + 48, portraitY + 4, 0xFFFBBF24, false);
-            guiGraphics.text(this.font, "§f" + truncate(selected.name(), 11), portraitX + 48, portraitY + 15, 0xFFFFFFFF, true);
-            guiGraphics.text(this.font, "§dClasse " + selected.demonClass(), portraitX + 48, portraitY + 27, 0xFFE9D5FF, false);
+            guiGraphics.text(this.font, truncate(Component.translatable(DemonSpeciesRegistry.translationKey(selected.id())).getString(), 11),
+                    portraitX + 48, portraitY + 15, 0xFF3F2A14, true);
+            guiGraphics.text(this.font, Component.translatable("gui.the_summoner.grimoire.class", selected.demonClass()),
+                    portraitX + 48, portraitY + 27, 0xFF5C3B1E, false);
 
             int textY = portraitY + 50;
             guiGraphics.text(this.font, "§bElem.: §f" + selected.element(), detailX + 8, textY, 0xFFBAE6FD, false);
@@ -479,47 +514,84 @@ public class SummonerGrimoireScreen extends Screen {
         } else {
             guiGraphics.text(this.font, "§8#" + String.format("%02d", selected.number()), portraitX + 48, portraitY + 4, 0xFF6B7280, false);
             guiGraphics.text(this.font, "§8???", portraitX + 48, portraitY + 16, 0xFF4B5563, true);
-            guiGraphics.text(this.font, "§8Classe ?", portraitX + 48, portraitY + 28, 0xFF4B5563, false);
+            guiGraphics.text(this.font, Component.translatable("gui.the_summoner.grimoire.class_unknown"), portraitX + 48, portraitY + 28, 0xFF4B5563, false);
 
             int textY = portraitY + 52;
-            guiGraphics.text(this.font, "§8Espécie Oculta", detailX + 8, textY, 0xFF6B7280, false);
+            guiGraphics.text(this.font, Component.translatable("gui.the_summoner.grimoire.hidden"), detailX + 8, textY, 0xFF6B7280, false);
             textY += 14;
-            guiGraphics.text(this.font, "§7Encontre ou vincule", detailX + 8, textY, 0xFF9CA3AF, false);
-            textY += 10;
-            guiGraphics.text(this.font, "§7esta conjuração para", detailX + 8, textY, 0xFF9CA3AF, false);
-            textY += 10;
-            guiGraphics.text(this.font, "§7revelar suas cores", detailX + 8, textY, 0xFF9CA3AF, false);
-            textY += 10;
-            guiGraphics.text(this.font, "§7e habilidades.", detailX + 8, textY, 0xFF9CA3AF, false);
+            guiGraphics.text(this.font, Component.translatable("gui.the_summoner.grimoire.hidden_hint"), detailX + 8, textY, 0xFF6B4F2A, false);
         }
     }
 
-    private void renderPixelSprite(GuiGraphicsExtractor guiGraphics, DemonEntry entry, int startX, int startY, int scale, boolean silhouetteBlack) {
-        String[] rows = entry.spriteRows();
-        for (int r = 0; r < rows.length; r++) {
-            String row = rows[r];
-            for (int c = 0; c < row.length(); c++) {
-                char ch = row.charAt(c);
-                if (ch == '.') continue;
-                int color = silhouetteBlack
-                        ? 0xFF060609
-                        : entry.palette().getOrDefault(ch, 0xFFFFFFFF);
-                int px = startX + c * scale;
-                int py = startY + r * scale;
-                guiGraphics.fill(px, py, px + scale, py + scale, color);
-            }
+    private void renderDemonPortrait(GuiGraphicsExtractor guiGraphics, String speciesId,
+                                     int x1, int y1, int x2, int y2, int mouseX, int mouseY) {
+        Entity entity = portraitEntity(speciesId);
+        if (entity == null) {
+            return;
         }
+        float scale = Math.max(8.0F, (y2 - y1) * 0.42F);
+        if (entity.getBbHeight() > 1.6F || entity.getBbWidth() > 1.4F) {
+            scale *= 0.7F;
+        }
+        EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
+                guiGraphics, x1, y1, x2, y2, scale, 0.0625F, entity);
+    }
+
+    private Entity portraitEntity(String speciesId) {
+        Entity cached = portraits.get(speciesId);
+        if (cached != null) {
+            return cached;
+        }
+        if (this.minecraft == null || this.minecraft.level == null) {
+            return null;
+        }
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(speciesId));
+        if (type == null) {
+            return null;
+        }
+        Entity created = type.create(this.minecraft.level, EntitySpawnReason.COMMAND);
+        if (created != null) {
+            // O retrato 3D pede o ID da entidade; sem isso o Grimório fecha o jogo.
+            created.setId(this.nextPortraitId--);
+            created.setPos(0.0D, 0.0D, 0.0D);
+            portraits.put(speciesId, created);
+        }
+        return created;
     }
 
     private void drawProgressBar(GuiGraphicsExtractor g, int x, int y, int width, int height, int value, int max, int fillColor, String label) {
-        g.fill(x, y, x + width, y + height, 0xFF1F192E);
+        g.fill(x, y, x + width, y + height, 0xFFC4A46A);
         float ratio = max > 0 ? Math.max(0.0F, Math.min(1.0F, (float) value / (float) max)) : 0.0F;
         int filledW = (int) ((width - 2) * ratio);
         if (filledW > 0) {
             g.fill(x + 1, y + 1, x + 1 + filledW, y + height - 1, fillColor);
         }
         drawBoxBorder(g, x, y, width, height, 0x55FFFFFF);
-        g.text(this.font, "§f" + label, x + 4, y, 0xFFFFFFFF, true);
+        g.text(this.font, label, x + 4, y, 0xFF3F2A14, true);
+    }
+
+    private void drawParchment(GuiGraphicsExtractor g, int left, int top, int w, int h) {
+        g.fill(left - 4, top - 4, left + w + 4, top + h + 4, 0xFF3F2A14);
+        g.fill(left, top, left + w, top + h, 0xFFE6D3A3);
+        g.fill(left, top, left + w, top + 3, 0xFF5C3B1E);
+        g.fill(left, top + h - 3, left + w, top + h, 0xFF5C3B1E);
+        g.fill(left, top, left + 3, top + h, 0xFF5C3B1E);
+        g.fill(left + w - 3, top, left + w, top + h, 0xFF5C3B1E);
+        g.fill(left + 2, top + 2, left + 14, top + 5, 0xFFD4A017);
+        g.fill(left + 2, top + 2, left + 5, top + 14, 0xFFD4A017);
+        g.fill(left + w - 14, top + 2, left + w - 2, top + 5, 0xFFD4A017);
+        g.fill(left + w - 5, top + 2, left + w - 2, top + 14, 0xFFD4A017);
+        g.fill(left + 2, top + h - 5, left + 14, top + h - 2, 0xFFD4A017);
+        g.fill(left + 2, top + h - 14, left + 5, top + h - 2, 0xFFD4A017);
+        g.fill(left + w - 14, top + h - 5, left + w - 2, top + h - 2, 0xFFD4A017);
+        g.fill(left + w - 5, top + h - 14, left + w - 2, top + h - 2, 0xFFD4A017);
+    }
+
+    private void drawCircleStat(GuiGraphicsExtractor g, int cx, int cy, String label, String value) {
+        g.fill(cx - 14, cy - 14, cx + 14, cy + 14, 0xFF5C3B1E);
+        g.fill(cx - 12, cy - 12, cx + 12, cy + 12, 0xFFE8D7A8);
+        g.centeredText(this.font, label, cx, cy - 8, 0xFF6B4F2A);
+        g.centeredText(this.font, value, cx, cy + 2, 0xFF3F2A14);
     }
 
     private void drawBoxBorder(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
@@ -529,11 +601,41 @@ public class SummonerGrimoireScreen extends Screen {
         g.fill(x + w - 1, y, x + w, y + h, color);
     }
 
-    private static String getSummonerRank(int fulfilment) {
-        if (fulfilment >= 50) return "Mestre Invocador";
-        if (fulfilment >= 25) return "Mago de Guerra";
-        if (fulfilment >= 10) return "Aprendiz de Vocans";
-        return "Novato";
+    private static String academyRankLabel() {
+        int rank = ClientSummonerCache.getAcademyRank();
+        return Component.translatable(com.thesummoner.data.AcademyCatalog.rankName(rank)).getString();
+    }
+
+    private void renderVocansTab(GuiGraphicsExtractor guiGraphics, int left, int contentTop) {
+        int x = left + 16;
+        int y = contentTop + 10;
+        guiGraphics.text(this.font, Component.translatable("gui.the_summoner.academy"), x, y, 0xFF5C3B1E, true);
+        y += 14;
+        guiGraphics.text(this.font, Component.translatable("gui.the_summoner.academy.rank_line",
+                academyRankLabel(), ClientSummonerCache.getAcademyArenaWins()), x, y, 0xFF3F2A14, true);
+        y += 12;
+        guiGraphics.text(this.font, Component.translatable("gui.the_summoner.grimoire.missions_done",
+                ClientSummonerCache.getCompletedMissionCount(), ClientSummonerCache.getAcademyArenaWins()), x, y, 0xFF5C3B1E, true);
+        y += 14;
+        guiGraphics.text(this.font, Component.translatable("gui.the_summoner.grimoire.vocans_help"), x, y, 0xFF6B4F2A, true);
+        y += 16;
+        if (ClientSummonerCache.getActiveMissions().isEmpty()) {
+            guiGraphics.text(this.font, Component.translatable("gui.the_summoner.grimoire.no_active"), x, y, 0xFF6B4F2A, true);
+            return;
+        }
+        guiGraphics.text(this.font, Component.translatable("gui.the_summoner.grimoire.active_missions"), x, y, 0xFF7C4A12, true);
+        y += 12;
+        for (String id : ClientSummonerCache.getActiveMissions()) {
+            var mission = com.thesummoner.data.AcademyCatalog.get(id);
+            if (mission == null) {
+                continue;
+            }
+            guiGraphics.text(this.font, "• " + Component.translatable(mission.title()).getString() + " ("
+                    + ClientSummonerCache.progressOf(id) + "/" + mission.goal() + ")", x, y, 0xFF3F2A14, true);
+            y += 11;
+            guiGraphics.text(this.font, "  " + Component.translatable(mission.brief()).getString(), x, y, 0xFF6B4F2A, true);
+            y += 12;
+        }
     }
 
     private static String truncate(String text, int maxLen) {

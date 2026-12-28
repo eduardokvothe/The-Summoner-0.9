@@ -17,7 +17,14 @@ public record SyncSummonerProfilePayload(
         int mana,
         int maxMana,
         List<BoundDemon> boundDemons,
-        List<String> discoveredSpecies
+        List<String> discoveredSpecies,
+        boolean manaShield,
+        int academyRank,
+        List<String> completedMissions,
+        List<String> activeMissions,
+        List<String> missionProgressKeys,
+        List<Integer> missionProgressValues,
+        int academyArenaWins
 ) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<SyncSummonerProfilePayload> TYPE =
@@ -39,6 +46,8 @@ public record SyncSummonerProfilePayload(
             );
             copy.setLevel(d.getLevel());
             copy.setXp(d.getXp());
+            copy.setBondId(d.getBondId());
+            copy.setResummonCooldown(d.getResummonCooldown());
             copies.add(copy);
         }
         return new SyncSummonerProfilePayload(
@@ -47,7 +56,14 @@ public record SyncSummonerProfilePayload(
                 profile.getMana(),
                 profile.getMaxMana(),
                 copies,
-                new ArrayList<>(profile.getDiscoveredSpecies())
+                new ArrayList<>(profile.getDiscoveredSpecies()),
+                profile.isManaShield(),
+                profile.getAcademyRank(),
+                new ArrayList<>(profile.getCompletedMissions()),
+                new ArrayList<>(profile.getActiveMissions()),
+                new ArrayList<>(profile.getMissionProgress().keySet()),
+                new ArrayList<>(profile.getMissionProgress().values()),
+                profile.getAcademyArenaWins()
         );
     }
 
@@ -67,12 +83,30 @@ public record SyncSummonerProfilePayload(
             buf.writeFloat(d.getHealth());
             buf.writeFloat(d.getMaxHealth());
             buf.writeBoolean(d.isInfused());
+            buf.writeUtf(d.getBondId());
+            buf.writeVarInt(d.getResummonCooldown());
         }
 
         buf.writeInt(payload.discoveredSpecies.size());
         for (String species : payload.discoveredSpecies) {
             buf.writeUtf(species);
         }
+        buf.writeBoolean(payload.manaShield);
+        buf.writeVarInt(payload.academyRank);
+        buf.writeInt(payload.completedMissions.size());
+        for (String id : payload.completedMissions) {
+            buf.writeUtf(id);
+        }
+        buf.writeInt(payload.activeMissions.size());
+        for (String id : payload.activeMissions) {
+            buf.writeUtf(id);
+        }
+        buf.writeInt(payload.missionProgressKeys.size());
+        for (int i = 0; i < payload.missionProgressKeys.size(); i++) {
+            buf.writeUtf(payload.missionProgressKeys.get(i));
+            buf.writeVarInt(payload.missionProgressValues.get(i));
+        }
+        buf.writeVarInt(payload.academyArenaWins);
     }
 
     private static SyncSummonerProfilePayload read(RegistryFriendlyByteBuf buf) {
@@ -92,10 +126,13 @@ public record SyncSummonerProfilePayload(
             float health = buf.readFloat();
             float maxHealth = buf.readFloat();
             boolean infused = buf.readBoolean();
+            String bondId = buf.readUtf();
 
             BoundDemon demon = new BoundDemon(species, name, demonClass, health, maxHealth, infused);
             demon.setLevel(level);
             demon.setXp(xp);
+            demon.setBondId(bondId);
+            demon.setResummonCooldown(buf.readVarInt());
             demons.add(demon);
         }
 
@@ -105,13 +142,41 @@ public record SyncSummonerProfilePayload(
             discovered.add(buf.readUtf());
         }
 
+        boolean manaShield = buf.readBoolean();
+        int academyRank = buf.readVarInt();
+        int completedCount = buf.readInt();
+        List<String> completed = new ArrayList<>(completedCount);
+        for (int i = 0; i < completedCount; i++) {
+            completed.add(buf.readUtf());
+        }
+        int activeCount = buf.readInt();
+        List<String> active = new ArrayList<>(activeCount);
+        for (int i = 0; i < activeCount; i++) {
+            active.add(buf.readUtf());
+        }
+        int progressCount = buf.readInt();
+        List<String> progressKeys = new ArrayList<>(progressCount);
+        List<Integer> progressValues = new ArrayList<>(progressCount);
+        for (int i = 0; i < progressCount; i++) {
+            progressKeys.add(buf.readUtf());
+            progressValues.add(buf.readVarInt());
+        }
+        int arenaWins = buf.readVarInt();
+
         return new SyncSummonerProfilePayload(
                 fulfilmentLevel,
                 xpPoints,
                 mana,
                 maxMana,
                 demons,
-                discovered
+                discovered,
+                manaShield,
+                academyRank,
+                completed,
+                active,
+                progressKeys,
+                progressValues,
+                arenaWins
         );
     }
 

@@ -33,8 +33,10 @@ public class VillageLootInjector {
             BlockPos chestPos = BlockPos.containing(origin);
             // Agrupa baus proximos (area de 192 blocos) como uma unica vila.
             // Nao usa findNearestMapStructure, que pode travar o jogo carregando chunks.
+            // Vilas subterrâneas têm uma marcação própria, separada da vila de superfície acima delas.
+            int layer = com.thesummoner.world.StructureCompat.insideUndergroundVillage(serverLevel, chestPos) ? -64 : 0;
             BlockPos villageCenter = new BlockPos(
-                    Math.floorDiv(chestPos.getX(), 192) * 192, 0, Math.floorDiv(chestPos.getZ(), 192) * 192);
+                    Math.floorDiv(chestPos.getX(), 192) * 192, layer, Math.floorDiv(chestPos.getZ(), 192) * 192);
 
             if (SummonerDataManager.tryClaimVillage(serverLevel.dimension(), villageCenter)) {
                 drops.add(new ItemStack(ScrollRarity.randomVillageScroll(serverLevel.getRandom()), 1));

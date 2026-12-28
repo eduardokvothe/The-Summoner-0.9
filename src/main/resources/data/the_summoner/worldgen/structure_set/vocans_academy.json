@@ -1,6 +1,6 @@
 {
   "placement": {
-    "type": "minecraft:random_spread",
+    "type": "the_summoner:village_avoiding_spread",
     "spacing": 40,
     "separation": 16,
     "salt": 731904215,

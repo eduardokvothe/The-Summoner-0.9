@@ -1,6 +1,9 @@
 package com.thesummoner.registry;
 
 import com.thesummoner.TheSummonerMod;
+import com.thesummoner.block.EtherAnchorBlock;
+import com.thesummoner.block.EtherPortalBlock;
+import com.thesummoner.block.ManaLanternBlock;
 import com.thesummoner.block.SummoningLeatherBlock;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -30,6 +33,46 @@ public class ModBlocks {
                             .setId(SUMMONING_LEATHER_KEY)
             )
     );
+
+    public static final Block ETHER_ANCHOR = register("ether_anchor",
+            new EtherAnchorBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .strength(3.5F)
+                    .lightLevel(state -> 7)
+                    .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(TheSummonerMod.MOD_ID, "ether_anchor")))));
+
+    public static final Block ETHER_PORTAL = register("ether_portal",
+            new EtherPortalBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .noCollision()
+                    .noOcclusion()
+                    .strength(-1.0F)
+                    .lightLevel(state -> 11)
+                    .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(TheSummonerMod.MOD_ID, "ether_portal")))));
+
+    public static final Block MANA_LANTERN = register("mana_lantern",
+            new ManaLanternBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_BLUE)
+                    .strength(1.2F)
+                    .lightLevel(state -> 14)
+                    .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(TheSummonerMod.MOD_ID, "mana_lantern")))));
+
+    public static final Block ETHER_CRYSTAL = register("ether_crystal",
+            new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .strength(2.4F)
+                    .lightLevel(state -> 9)
+                    .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(TheSummonerMod.MOD_ID, "ether_crystal")))));
+
+    public static final Block PENTACLE_STONE = register("pentacle_stone",
+            new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(2.0F)
+                    .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(TheSummonerMod.MOD_ID, "pentacle_stone")))));
+
+    private static Block register(String name, Block block) {
+        return Registry.register(BuiltInRegistries.BLOCK, Identifier.fromNamespaceAndPath(TheSummonerMod.MOD_ID, name), block);
+    }
 
     public static void registerBlocks() {
         TheSummonerMod.LOGGER.info("Blocos de The Summoner registrados.");

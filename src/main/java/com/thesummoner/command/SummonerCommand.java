@@ -22,23 +22,22 @@ public class SummonerCommand {
                         .executes(ctx -> {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
                             SummonerProfile profile = SummonerDataManager.getProfile(player.getUUID());
-                            player.sendSystemMessage(Component.literal("§6=== Grimório do Invocador ==="));
-                            player.sendSystemMessage(Component.literal(
-                                    "§dPlenitude (Fulfilment): §f" + profile.getUsedFulfilment() + " / " + profile.getFulfilmentLevel()
-                                            + " §8| §bMana: §f" + profile.getMana() + "/" + profile.getMaxMana()
-                            ));
+                            player.sendSystemMessage(Component.translatable("msg.the_summoner.command.header"));
+                            player.sendSystemMessage(Component.translatable("msg.the_summoner.command.status",
+                                    profile.getUsedFulfilment(), profile.getFulfilmentLevel(),
+                                    profile.getMana(), profile.getMaxMana()));
                             if (!profile.hasDemon()) {
-                                player.sendSystemMessage(Component.literal("§7Demônios Vinculados: §cNenhum"));
+                                player.sendSystemMessage(Component.translatable("msg.the_summoner.command.none"));
                             } else {
                                 var demons = profile.getBoundDemons();
                                 for (int i = 0; i < demons.size(); i++) {
                                     BoundDemon d = demons.get(i);
-                                    player.sendSystemMessage(Component.literal(
-                                            "§6[" + (i + 1) + "] §f" + d.getName()
-                                                    + " §7(Nv." + d.getLevel() + " • Classe " + d.getDemonClass() + ")"
-                                                    + " §8| §aHP: §f" + String.format("%.1f/%.1f", d.getHealth(), d.getMaxHealth())
-                                                    + " §8| §e" + (d.isInfused() ? "Infuso" : "Materializado")
-                                    ));
+                                    player.sendSystemMessage(Component.translatable("msg.the_summoner.command.demon_line",
+                                            i + 1, d.getName(), d.getLevel(), d.getDemonClass(),
+                                            String.format("%.1f/%.1f", d.getHealth(), d.getMaxHealth()),
+                                            Component.translatable(d.isInfused()
+                                                    ? "msg.the_summoner.state.infused"
+                                                    : "msg.the_summoner.state.materialized")));
                                 }
                             }
                             return 1;
@@ -48,7 +47,7 @@ public class SummonerCommand {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
                             SummonerProfile profile = SummonerDataManager.getProfile(player.getUUID());
                             if (!profile.hasDemon()) {
-                                player.sendSystemMessage(Component.literal("§cVocê não possui nenhum demônio vinculado."));
+                                player.sendSystemMessage(Component.translatable("msg.the_summoner.command.none"));
                                 return 0;
                             }
                             for (BoundDemon demon : profile.getBoundDemons()) {
@@ -63,7 +62,7 @@ public class SummonerCommand {
                             profile.releaseAllDemons();
                             SummonerDataManager.saveProfile(player.getUUID());
                             ModNetworking.syncProfile(player, profile);
-                            player.sendSystemMessage(Component.literal("§eVocê dissolveu seus vínculos e libertou §f" + count + " §edemônio(s) de volta ao Éter."));
+                            player.sendSystemMessage(Component.translatable("msg.the_summoner.command.released_all", count));
                             return 1;
                         })
                         .then(Commands.argument("slot", IntegerArgument.integer(1, SummonerProfile.MAX_DEMON_SLOTS))
@@ -73,7 +72,7 @@ public class SummonerCommand {
                                     int slot = IntegerArgument.getInteger(ctx, "slot");
                                     BoundDemon removed = profile.releaseDemonAt(slot - 1);
                                     if (removed == null) {
-                                        player.sendSystemMessage(Component.literal("§cSlot inválido ou vazio."));
+                                        player.sendSystemMessage(Component.translatable("msg.the_summoner.command.bad_slot"));
                                         return 0;
                                     }
                                     if (removed.getActiveEntityUuid() != null) {
@@ -84,7 +83,7 @@ public class SummonerCommand {
                                     }
                                     SummonerDataManager.saveProfile(player.getUUID());
                                     ModNetworking.syncProfile(player, profile);
-                                    player.sendSystemMessage(Component.literal("§eVocê libertou §6" + removed.getName() + " §ede volta ao Éter."));
+                                    player.sendSystemMessage(Component.translatable("msg.the_summoner.command.released", removed.getName()));
                                     return 1;
                                 })))
                 .then(Commands.literal("discover_all")
@@ -96,7 +95,7 @@ public class SummonerCommand {
                             }
                             SummonerDataManager.saveProfile(player.getUUID());
                             ModNetworking.syncProfile(player, profile);
-                            player.sendSystemMessage(Component.literal("§dTodas as espécies do Demonólogo foram catalogadas!"));
+                            player.sendSystemMessage(Component.translatable("msg.the_summoner.command.discover_all"));
                             return 1;
                         }))
         );

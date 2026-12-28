@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": ["minecraft:paper", "minecraft:iron_nugget", "minecraft:ink_sac"],
+  "result": { "id": "the_summoner:bakers_page_ward", "count": 1 }
+}

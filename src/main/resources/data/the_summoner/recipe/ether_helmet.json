@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["LGL", "L L"],
+  "key": { "L": "minecraft:leather", "G": "minecraft:glass" },
+  "result": { "id": "the_summoner:ether_helmet", "count": 1 }
+}

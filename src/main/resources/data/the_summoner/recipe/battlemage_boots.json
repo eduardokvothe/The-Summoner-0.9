@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["L L", "L L"],
+  "key": { "L": "minecraft:leather" },
+  "result": { "id": "the_summoner:battlemage_boots", "count": 1 }
+}

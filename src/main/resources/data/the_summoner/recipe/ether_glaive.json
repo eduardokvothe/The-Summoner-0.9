@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" E ", " E ", " S "],
+  "key": {
+    "E": "the_summoner:ether_shard",
+    "S": "minecraft:stick"
+  },
+  "result": { "id": "the_summoner:ether_glaive", "count": 1 }
+}

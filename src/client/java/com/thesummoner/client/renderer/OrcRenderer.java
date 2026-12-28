@@ -13,11 +13,13 @@ import net.minecraft.resources.Identifier;
 public class OrcRenderer extends MobRenderer<OrcEntity, DemonRenderState, DemonModel> {
 
     private final Identifier texture;
+    private final Identifier albinoTexture;
 
     public OrcRenderer(EntityRendererProvider.Context context, OrcEntity.Kind kind) {
         super(context, createModel(kind), 0.6F);
-        this.texture = Identifier.fromNamespaceAndPath(TheSummonerMod.MOD_ID,
-                "textures/entity/orc_" + kind.name().toLowerCase(java.util.Locale.ROOT) + ".png");
+        String base = "textures/entity/orc_" + kind.name().toLowerCase(java.util.Locale.ROOT);
+        this.texture = Identifier.fromNamespaceAndPath(TheSummonerMod.MOD_ID, base + ".png");
+        this.albinoTexture = Identifier.fromNamespaceAndPath(TheSummonerMod.MOD_ID, base + "_albino.png");
     }
 
     private static DemonModel createModel(OrcEntity.Kind kind) {
@@ -39,10 +41,12 @@ public class OrcRenderer extends MobRenderer<OrcEntity, DemonRenderState, DemonM
         state.aggressive = entity.isAggressive();
         state.attack = entity.getAttackProgress();
         state.riding = entity.isPassenger();
+        state.albino = entity.isAlbino();
+        state.level = entity.getOrcLevel();
     }
 
     @Override
     public Identifier getTextureLocation(DemonRenderState state) {
-        return this.texture;
+        return state.albino ? this.albinoTexture : this.texture;
     }
 }
