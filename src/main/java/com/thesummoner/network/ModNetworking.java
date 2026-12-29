@@ -30,6 +30,7 @@ public class ModNetworking {
         PayloadTypeRegistry.clientboundPlay().register(OpenAcademyPayload.TYPE, OpenAcademyPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(AcademyActionPayload.TYPE, AcademyActionPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(SelectDemonPayload.TYPE, SelectDemonPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(VesselActionPayload.TYPE, VesselActionPayload.CODEC);
     }
 
     private static final Map<UUID, Long> LAST_CAST = new HashMap<>();
@@ -74,6 +75,11 @@ public class ModNetworking {
     }
 
     public static void registerServerReceivers() {
+        ServerPlayNetworking.registerGlobalReceiver(VesselActionPayload.TYPE, (payload, context) -> {
+            ServerPlayer player = context.player();
+            context.server().execute(() -> com.thesummoner.demon.WornVessels.handle(player, payload.bondId(), payload.action()));
+        });
+
         ServerPlayNetworking.registerGlobalReceiver(SelectDemonPayload.TYPE, (payload, context) -> {
             ServerPlayer player = context.player();
             context.server().execute(() -> com.thesummoner.demon.DemonCommand.select(player, payload.bondId()));

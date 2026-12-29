@@ -105,6 +105,17 @@ public class BakuModel extends DemonModel {
         float flap = Math.max(0.0F, Mth.sin(age * 0.09F) - 0.7F);
         ear_l.zRot -= flap; ear_r.zRot += flap;
         tail.zRot += Mth.sin(age * 0.2F) * 0.25F;
+
+        // Ataque
+        float hit = strike(state);
+        float spell = casting(state);
+        lunge(state, 5.0F);
+        head.xRot += hit * 0.5F;
+        trunk1.xRot -= hit * 0.9F + spell * 1.1F;
+        trunk2.xRot -= hit * 0.6F + spell * 0.8F;
+        trunk3.xRot -= spell * 0.6F;
+        ear_l.zRot -= spell * 0.6F;
+        ear_r.zRot += spell * 0.6F;
     }
 
     private void trot(DemonRenderState state, float rate, float power) {

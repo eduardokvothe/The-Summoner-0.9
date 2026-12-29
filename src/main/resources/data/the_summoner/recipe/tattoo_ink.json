@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": ["minecraft:ink_sac", "minecraft:ink_sac", "minecraft:glass_bottle", "the_summoner:mana_crystal", "the_summoner:ether_shard"],
+  "result": { "id": "the_summoner:tattoo_ink", "count": 1 }
+}

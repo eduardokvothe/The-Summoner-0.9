@@ -74,5 +74,14 @@ public class WillOTheWispModel extends DemonModel {
             chain[i].yRot += Mth.sin(age * 0.3F - i * 0.9F) * 0.3F;
             chain[i].xRot += Mth.cos(age * 0.15F - i * 0.9F) * 0.12F;
         }
+
+        // Ataque
+        float hit = strike(state);
+        float spell = casting(state);
+        lunge(state, 5.0F);
+        head.y -= spell * 2.5F;
+        for (ModelPart seg : new ModelPart[] {seg1, seg2, seg3, seg4, seg5, seg6}) {
+            seg.xRot += spell * 0.25F - hit * 0.15F;
+        }
     }
 }

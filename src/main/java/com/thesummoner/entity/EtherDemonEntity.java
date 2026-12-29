@@ -1,10 +1,9 @@
 package com.thesummoner.entity;
 
-import com.thesummoner.data.DemonSpeciesRegistry;
+import com.thesummoner.demon.DemonSpecies;
 import com.thesummoner.demon.DemonBond;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -19,31 +18,32 @@ import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-public class EtherDemonEntity extends SalamanderEntity {
+public class EtherDemonEntity extends DemonEntity {
 
     private boolean phoenixReborn;
 
     public EtherDemonEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
+        if (DemonSpecies.has(getSpeciesId(), DemonSpecies.Trait.GROUND_MOUNT)) {
+            var step = this.getAttribute(Attributes.STEP_HEIGHT);
+            if (step != null) {
+                step.setBaseValue(1.1D);
+            }
+        }
         if (isFlyer()) {
             // Donzela e Fogo-Fatuo pairam; os outros voadores pousam quando ficam parados.
-            boolean hovers = kind().equals("damsel") || kind().equals("will_o_the_wisp");
+            boolean hovers = kind() == DemonSpecies.DAMSEL || kind() == DemonSpecies.WILL_O_THE_WISP;
             this.moveControl = new FlyingMoveControl(this, 20, hovers);
         }
     }
 
     private boolean isFlyer() {
-        return switch (kind()) {
-            case "scarab_mite", "damsel", "pyrausta", "will_o_the_wisp", "gryphon", "wyvern", "phoenix",
-                    "caladrius", "gryphowl", "chamrosh", "shrike", "vesp", "strix", "hippogriff", "ahool", "drake" -> true;
-            default -> false;
-        };
+        return kind().has(DemonSpecies.Trait.FLYER);
     }
 
     @Override
@@ -62,7 +62,8 @@ public class EtherDemonEntity extends SalamanderEntity {
                 .add(Attributes.MOVEMENT_SPEED, demonClass >= 5 ? 0.25D : 0.33D)
                 .add(Attributes.FLYING_SPEED, 0.45D)
                 .add(Attributes.ATTACK_DAMAGE, 2.0D + demonClass * 1.5D)
-                .add(Attributes.FOLLOW_RANGE, 24.0D);
+                .add(Attributes.FOLLOW_RANGE, 24.0D)
+                .add(Attributes.STEP_HEIGHT, 0.6D);
     }
 
     @Override
@@ -70,32 +71,56 @@ public class EtherDemonEntity extends SalamanderEntity {
         return BuiltInRegistries.ENTITY_TYPE.getKey(this.getType()).toString();
     }
 
-    private String kind() {
-        return getSpeciesId().substring(getSpeciesId().indexOf(':') + 1);
+    private DemonSpecies kind() {
+        return java.util.Objects.requireNonNull(DemonSpecies.of(getSpeciesId()), getSpeciesId());
     }
 
     @Override
     public boolean fireImmune() {
-        return kind().equals("phoenix") || kind().equals("wyvern") || kind().equals("drake");
+        return kind() == DemonSpecies.PHOENIX || kind() == DemonSpecies.WYVERN || kind() == DemonSpecies.DRAKE;
     }
 
     @Override
     @Nullable
     public LivingEntity getControllingPassenger() {
-        if (this.getFirstPassenger() instanceof Player rider && isOwnedBy(rider) && DemonBond.isRideable(getSpeciesId())) {
+        // O dono só é conhecido no servidor, que só deixa o próprio dono montar.
+        if (this.getFirstPassenger() instanceof Player rider && DemonBond.isRideable(getSpeciesId())
+                && (this.level().isClientSide() ? rider.isLocalPlayer() : isOwnedBy(rider))) {
             return rider;
         }
         return super.getControllingPassenger();
     }
 
+    private boolean isTravelMount() {
+        return kind().has(DemonSpecies.Trait.TRAVEL_MOUNT);
+    }
+
+    @Override
+    protected void tickRidden(Player rider, Vec3 input) {
+        super.tickRidden(rider, input);
+        this.setYRot(rider.getYRot());
+        this.setXRot(rider.getXRot() * 0.5F);
+        this.setRot(this.getYRot(), this.getXRot());
+        this.yBodyRot = this.yHeadRot = this.getYRot();
+        if (this.onGround() && rider.isJumping()) {
+            this.jumpFromGround();
+        }
+    }
+
     @Override
     protected Vec3 getRiddenInput(Player player, Vec3 travelVector) {
-        return new Vec3(player.xxa * 0.5F, 0.0D, player.zza);
+        return new Vec3(player.xxa * 0.5F, 0.0D, player.zza <= 0.0F ? player.zza * 0.25F : player.zza);
     }
 
     @Override
     protected float getRiddenSpeed(Player player) {
-        return (float) this.getAttributeValue(Attributes.MOVEMENT_SPEED) * (DemonBond.isFlyingMount(getSpeciesId()) ? 1.35F : 1.15F);
+        if (isTravelMount()) {
+            return kind() == DemonSpecies.SLEIPNIR ? 0.36F : 0.31F;
+        }
+        if (kind().has(DemonSpecies.Trait.SWIMMER) && this.isInWater()) {
+            return 0.5F;
+        }
+        return 0.26F;
     }
 
     @Override
@@ -108,6 +133,18 @@ public class EtherDemonEntity extends SalamanderEntity {
             this.setNoGravity(false);
         }
         super.travel(input);
+        if (this.isVehicle() && kind().has(DemonSpecies.Trait.SWIMMER) && this.isInWater()) {
+            Vec3 motion = this.getDeltaMovement();
+            this.setDeltaMovement(motion.x, Math.max(motion.y, 0.05D), motion.z);
+        }
+    }
+
+    @Override
+    public boolean causeFallDamage(double distance, float multiplier, net.minecraft.world.damagesource.DamageSource source) {
+        if (this.isVehicle() && isTravelMount()) {
+            return super.causeFallDamage(distance - 4.0D, multiplier * 0.5F, source);
+        }
+        return super.causeFallDamage(distance, multiplier, source);
     }
 
     private void travelFlying(Player rider) {
@@ -122,7 +159,7 @@ public class EtherDemonEntity extends SalamanderEntity {
         Vec3 look = rider.getLookAngle();
         Vec3 motion = Vec3.ZERO;
         if (rider.zza > 0.0F) {
-            motion = look.scale(0.62D);
+            motion = look.scale(isTravelMount() ? 0.82D : 0.62D);
         } else if (rider.zza < 0.0F) {
             motion = look.scale(-0.28D);
         }
@@ -143,62 +180,30 @@ public class EtherDemonEntity extends SalamanderEntity {
 
     @Override
     protected boolean hasFlameParticles() {
-        return kind().equals("will_o_the_wisp") || kind().equals("phoenix");
+        return kind() == DemonSpecies.WILL_O_THE_WISP || kind() == DemonSpecies.PHOENIX;
     }
 
     @Override
     public void tick() {
         super.tick();
-        String kind = kind();
+        DemonSpecies kind = kind();
         // Lebre-Galhada e Kappa andam aos saltos.
-        if ((kind.equals("jackalope") || kind.equals("kappa")) && !this.level().isClientSide()
+        if ((kind == DemonSpecies.JACKALOPE || kind == DemonSpecies.KAPPA) && !this.level().isClientSide()
                 && this.onGround() && !this.isInWater() && this.tickCount % 12 == 0
                 && this.getDeltaMovement().horizontalDistanceSqr() > 0.002D) {
             this.getJumpControl().jump();
         }
         // Voadores e a Coatl (que plana) nao se machucam ao cair.
-        if (isFlyer() || kind.equals("coatl")) {
+        if (isFlyer() || kind == DemonSpecies.COATL) {
             this.resetFallDistance();
             if (!this.onGround() && this.getDeltaMovement().y < -0.06D) {
                 this.setDeltaMovement(this.getDeltaMovement().multiply(1.0D, 0.55D, 1.0D));
             }
         }
-        if (this.tickCount % 40 != 0 || !(this.level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        ServerPlayer owner = getServerOwner();
-        if (owner == null || owner.level() != serverLevel || this.distanceToSqr(owner) > 144.0D) {
-            return;
-        }
-        switch (kind) {
-            case "will_o_the_wisp" -> owner.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 300, 0, false, false));
-            case "caladrius" -> {
-                if (owner.getHealth() < owner.getMaxHealth()) {
-                    owner.heal(1.0F);
-                }
-            }
-            case "lesser_mite" -> {
-            }
-            case "kappa" -> owner.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 100, 0, false, false));
-            case "jackalope" -> owner.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 100, 0, false, false));
-            case "enfield", "vulpid" -> owner.addEffect(new MobEffectInstance(MobEffects.SPEED, 100, 0, false, false));
-            case "baku" -> {
-                owner.removeEffect(MobEffects.POISON);
-                owner.removeEffect(MobEffects.WEAKNESS);
-                owner.removeEffect(MobEffects.BLINDNESS);
-            }
-            case "pyrausta", "canid" -> {
-                for (Monster hostile : serverLevel.getEntitiesOfClass(Monster.class, this.getBoundingBox().inflate(14.0D))) {
-                    hostile.addEffect(new MobEffectInstance(MobEffects.GLOWING, 60, 0, false, false));
-                }
-            }
-            default -> {
-            }
-        }
     }
 
     public boolean tryPhoenixRebirth(float incoming) {
-        if (phoenixReborn || !kind().equals("phoenix") || getOwnerUUID() == null) {
+        if (phoenixReborn || kind() != DemonSpecies.PHOENIX || getOwnerUUID() == null) {
             return false;
         }
         if (this.getHealth() - incoming > 0.0F) {
@@ -223,20 +228,20 @@ public class EtherDemonEntity extends SalamanderEntity {
         if (hit && target instanceof LivingEntity living) {
             com.thesummoner.demon.DemonAbilities.meleeFlourish(level, this, living);
             switch (kind()) {
-                case "manticore" -> living.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0));
-                case "wraith" -> living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 0));
-                case "scarab_mite", "arach", "vesp" -> {
+                case MANTICORE -> living.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0));
+                case WRAITH -> living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 0));
+                case SCARAB_MITE, ARACH, VESP -> {
                     living.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0));
                     living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 80, 1));
                 }
-                case "damsel", "lavellan", "coatl", "wyvern", "shrike", "sobek", "nanaue" -> living.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 0));
-                case "will_o_the_wisp" -> living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0));
-                case "gorgon" -> {
+                case DAMSEL, LAVELLAN, COATL, WYVERN, SHRIKE, SOBEK, NANAUE -> living.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 0));
+                case WILL_O_THE_WISP -> living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0));
+                case GORGON -> {
                     living.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0));
                     living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 80, 1));
                 }
-                case "canid" -> living.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0));
-                case "jackalope", "baku", "golem", "gryphon", "oni", "hydra", "sleipnir", "hippogriff" -> {
+                case CANID -> living.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0));
+                case JACKALOPE, BAKU, GOLEM, GRYPHON, ONI, HYDRA, SLEIPNIR, HIPPOGRIFF -> {
                     Vec3 push = living.position().subtract(this.position()).normalize().scale(0.85D);
                     living.push(push.x, 0.32D, push.z);
                 }

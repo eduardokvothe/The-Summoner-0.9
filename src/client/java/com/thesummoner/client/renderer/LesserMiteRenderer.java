@@ -20,7 +20,16 @@ public class LesserMiteRenderer extends MobRenderer<LesserMiteEntity, LivingEnti
 
     @Override
     public LivingEntityRenderState createRenderState() {
-        return new LivingEntityRenderState();
+        return new DemonRenderState();
+    }
+
+    @Override
+    public void extractRenderState(LesserMiteEntity entity, LivingEntityRenderState state, float partialTick) {
+        super.extractRenderState(entity, state, partialTick);
+        if (state instanceof DemonRenderState demonState) {
+            demonState.attack = entity.attackAnimation().melee(partialTick);
+            demonState.cast = entity.attackAnimation().cast(partialTick);
+        }
     }
 
     @Override

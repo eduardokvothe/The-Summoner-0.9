@@ -33,6 +33,11 @@ public class ModItems {
             props -> new SummoningLeatherItem(ModBlocks.SUMMONING_LEATHER, props.stacksTo(1))
     );
 
+    public static final Item WORN_LEATHER = registerItem("worn_leather",
+            props -> new Item(described(props.humanoidArmor(ModArmor.WORN_LEATHER, ArmorType.CHESTPLATE), "worn_leather")));
+    public static final Item TATTOO_INK = registerItem("tattoo_ink",
+            props -> new Item(described(props.stacksTo(16), "tattoo_ink")));
+
     public static final Item BAKERS_JOURNAL = registerItem(
             "bakers_journal",
             props -> new BakersJournalItem(props.stacksTo(1))
@@ -103,6 +108,8 @@ public class ModItems {
                     .title(Component.translatable("itemGroup.the_summoner.main"))
                     .displayItems((context, entries) -> {
                         entries.accept(SUMMONING_LEATHER);
+                        entries.accept(WORN_LEATHER);
+                        entries.accept(TATTOO_INK);
                         entries.accept(BAKERS_JOURNAL);
                         entries.accept(BAKERS_PAGE_FURNACE);
                         entries.accept(BAKERS_PAGE_HASTE);
@@ -133,6 +140,13 @@ public class ModItems {
                     })
                     .build()
     );
+
+    private static Item.Properties described(Item.Properties props, String name) {
+        return props.component(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(java.util.List.of(
+                        Component.translatable("item.the_summoner." + name + ".desc"),
+                        Component.translatable("item.the_summoner." + name + ".hint"))));
+    }
 
     private static Item armor(String name, net.minecraft.world.item.equipment.ArmorMaterial material, ArmorType type) {
         return registerItem(name, props -> new Item(props.humanoidArmor(material, type)));

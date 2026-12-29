@@ -23,6 +23,8 @@ public class ClientSummonerCache {
     private static final Set<String> DISCOVERED_SPECIES = new LinkedHashSet<>();
     private static int academyRank = 0;
     private static int academyArenaWins = 0;
+    private static int tournamentWins = 0;
+    private static boolean tournamentChampion = false;
     private static final List<String> COMPLETED_MISSIONS = new ArrayList<>();
     private static final List<String> ACTIVE_MISSIONS = new ArrayList<>();
     private static final Map<String, Integer> MISSION_PROGRESS = new LinkedHashMap<>();
@@ -37,6 +39,8 @@ public class ClientSummonerCache {
         DISCOVERED_SPECIES.clear();
         academyRank = 0;
         academyArenaWins = 0;
+        tournamentWins = 0;
+        tournamentChampion = false;
         COMPLETED_MISSIONS.clear();
         ACTIVE_MISSIONS.clear();
         MISSION_PROGRESS.clear();
@@ -56,6 +60,8 @@ public class ClientSummonerCache {
         DISCOVERED_SPECIES.addAll(payload.discoveredSpecies());
         academyRank = payload.academyRank();
         academyArenaWins = payload.academyArenaWins();
+        tournamentWins = payload.tournamentWins();
+        tournamentChampion = payload.tournamentChampion();
         COMPLETED_MISSIONS.clear();
         COMPLETED_MISSIONS.addAll(payload.completedMissions());
         ACTIVE_MISSIONS.clear();
@@ -110,7 +116,7 @@ public class ClientSummonerCache {
     public static int getInfusedLesserMiteCount() {
         int count = 0;
         for (BoundDemon d : BOUND_DEMONS) {
-            if (d.isInfused() && "the_summoner:lesser_mite".equals(d.getSpecies())) {
+            if (d.isInfused() && com.thesummoner.demon.DemonSpecies.LESSER_MITE.is(d.getSpecies())) {
                 count++;
             }
         }
@@ -131,6 +137,14 @@ public class ClientSummonerCache {
 
     public static int getAcademyArenaWins() {
         return academyArenaWins;
+    }
+
+    public static int getTournamentWins() {
+        return tournamentWins;
+    }
+
+    public static boolean isTournamentChampion() {
+        return tournamentChampion;
     }
 
     public static boolean hasCompleted(String missionId) {

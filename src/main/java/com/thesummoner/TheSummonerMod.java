@@ -5,7 +5,7 @@ import com.thesummoner.data.BoundDemon;
 import com.thesummoner.data.SummonerDataManager;
 import com.thesummoner.data.SummonerProfile;
 import com.thesummoner.entity.LesserMiteEntity;
-import com.thesummoner.entity.SalamanderEntity;
+import com.thesummoner.entity.DemonEntity;
 import com.thesummoner.demon.DemonBond;
 import com.thesummoner.demon.DemonCommand;
 import com.thesummoner.demon.DemonFrenzy;
@@ -58,6 +58,7 @@ public class TheSummonerMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        com.thesummoner.demon.DemonSpeciesCheck.run();
         ModEntities.registerEntities();
         ModBlocks.registerBlocks();
         ModItems.registerItems();
@@ -70,7 +71,10 @@ public class TheSummonerMod implements ModInitializer {
         com.thesummoner.world.WorldExpeditionPlacer.register();
         com.thesummoner.world.DemonHabitats.register();
         com.thesummoner.demon.DemonEffects.register();
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> com.thesummoner.block.ManaLanternBlock.clearCooldowns());
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            com.thesummoner.block.ManaLanternBlock.clearCooldowns();
+            com.thesummoner.demon.DemonExploration.clear();
+        });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 SummonerCommand.register(dispatcher));
@@ -100,7 +104,9 @@ public class TheSummonerMod implements ModInitializer {
                 }
             }
             AcademyArena.clear(player);
+            com.thesummoner.academy.AcademyTournament.clear(player);
             DemonCommand.forget(player);
+            com.thesummoner.demon.DemonExploration.forget(player);
             SummonerDataManager.saveProfile(player.getUUID());
         });
 
@@ -133,6 +139,15 @@ public class TheSummonerMod implements ModInitializer {
                     player.clearFire();
                     return false;
                 }
+                if (source.is(DamageTypeTags.IS_FREEZING) && com.thesummoner.demon.DemonExploration.hasNearby(
+                        player, profile, com.thesummoner.demon.DemonSpecies.Trait.WARMTH)) {
+                    return false;
+                }
+                if (source.is(DamageTypeTags.IS_FALL) && player.getVehicle() instanceof SummonableDemon mount
+                        && com.thesummoner.demon.DemonSpecies.has(mount.getSpeciesId(),
+                        com.thesummoner.demon.DemonSpecies.Trait.TRAVEL_MOUNT)) {
+                    return false;
+                }
             }
             if (entity instanceof com.thesummoner.entity.EtherDemonEntity phoenix
                     && phoenix.tryPhoenixRebirth(amount)) {
@@ -143,11 +158,11 @@ public class TheSummonerMod implements ModInitializer {
 
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamageTaken, damageTaken, blocked) -> {
             if (entity instanceof com.thesummoner.entity.EtherDemonEntity barkling
-                    && barkling.getSpeciesId().endsWith(":barkling")
+                    && com.thesummoner.demon.DemonSpecies.BARKLING.is(barkling.getSpeciesId())
                     && source.getDirectEntity() instanceof LivingEntity attacker
                     && barkling.level() instanceof ServerLevel barkLevel
                     && attacker != barkling
-                    && !(attacker instanceof SummonableDemon other && other.getSpeciesId().endsWith(":barkling"))
+                    && !(attacker instanceof SummonableDemon other && com.thesummoner.demon.DemonSpecies.BARKLING.is(other.getSpeciesId()))
                     && !(barkling.getOwnerUUID() != null && (barkling.getOwnerUUID().equals(attacker.getUUID())
                     || attacker instanceof SummonableDemon ally && ally.getOwnerUUID() != null))) {
                 var look = barkling.getLookAngle();
@@ -173,6 +188,7 @@ public class TheSummonerMod implements ModInitializer {
                 DemonFrenzy.onSummonerDeath(deadPlayer);
                 DemonCommand.clear(deadPlayer);
                 AcademyArena.clear(deadPlayer);
+                com.thesummoner.academy.AcademyTournament.clear(deadPlayer);
             }
 
             if (entity instanceof SummonableDemon defeatedDemon) {
@@ -239,9 +255,8 @@ public class TheSummonerMod implements ModInitializer {
             if (entity instanceof SummonableDemon wild && wild.getOwnerUUID() == null
                     && entity.level() instanceof ServerLevel dropLevel) {
                 String species = wild.getSpeciesId();
-                if (species.endsWith(":wraith") || species.endsWith(":gremlin")
-                        || species.endsWith(":manticore") || species.endsWith(":barghest")
-                        || species.endsWith(":drake")) {
+                if (com.thesummoner.demon.DemonSpecies.has(species, com.thesummoner.demon.DemonSpecies.Trait.ETHER_NATIVE)
+                        || com.thesummoner.demon.DemonSpecies.DRAKE.is(species)) {
                     entity.spawnAtLocation(dropLevel, new net.minecraft.world.item.ItemStack(
                             com.thesummoner.registry.ModItems.ETHER_SHARD, 1 + dropLevel.getRandom().nextInt(2)));
                     if (damageSource.getEntity() instanceof ServerPlayer shardHunter) {
@@ -272,7 +287,8 @@ public class TheSummonerMod implements ModInitializer {
                 boolean dirty = false;
 
                 if (player.level() instanceof ServerLevel serverLevel) {
-                    AABB scanBox = player.getBoundingBox().inflate(8.0D);
+                    AABB scanBox = player.getBoundingBox().inflate(
+                            com.thesummoner.demon.DemonExploration.discoveryRange(player, profile));
 
                     for (LivingEntity near : serverLevel.getEntitiesOfClass(LivingEntity.class, scanBox)) {
                         if (near instanceof SummonableDemon seen && profile.discoverSpecies(seen.getSpeciesId())) {
@@ -286,6 +302,7 @@ public class TheSummonerMod implements ModInitializer {
                 }
 
                 if (profile.hasDemon()) {
+                    com.thesummoner.demon.DemonExploration.tick(player, profile, tickCounter / 20);
                     if (DemonBond.grantsFireImmunity(profile)) {
                         player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 40, 0, false, false));
                         player.clearFire();

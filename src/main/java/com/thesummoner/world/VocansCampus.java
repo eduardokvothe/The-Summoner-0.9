@@ -57,6 +57,7 @@ public final class VocansCampus {
             for (ServerLevel level : server.getAllLevels()) {
                 if (tick % 10 == 0) {
                     AcademyArena.tick(level);
+                    com.thesummoner.academy.AcademyTournament.tick(level);
                 }
             }
             if (tick % 40 != 0 || PENDING.isEmpty()) {

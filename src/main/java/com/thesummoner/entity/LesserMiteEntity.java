@@ -29,6 +29,21 @@ import java.util.UUID;
 
 public class LesserMiteEntity extends PathfinderMob implements SummonableDemon {
 
+    private final AttackAnimation attackAnimation = new AttackAnimation();
+
+    @Override
+    public AttackAnimation attackAnimation() {
+        return attackAnimation;
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (!attackAnimation.handle(id)) {
+            super.handleEntityEvent(id);
+        }
+    }
+
+
     @Nullable
     private UUID ownerUUID;
     @Nullable
@@ -169,6 +184,9 @@ public class LesserMiteEntity extends PathfinderMob implements SummonableDemon {
     @Override
     public void tick() {
         super.tick();
+        if (this.level().isClientSide()) {
+            this.attackAnimation.tick();
+        }
         if (!this.level().isClientSide() && this.combatLevel <= 0 && this.ownerUUID == null
                 && this.level() instanceof ServerLevel wildLevel) {
             applyCombatLevel(com.thesummoner.combat.ThreatScale.rollLevel(wildLevel, this.blockPosition(), this.random));
@@ -272,5 +290,11 @@ public class LesserMiteEntity extends PathfinderMob implements SummonableDemon {
                 mite.getNavigation().moveTo(owner, speedModifier);
             }
         }
+    }
+
+    @Override
+    public boolean doHurtTarget(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.Entity target) {
+        AttackAnimation.broadcast(this, AttackAnimation.MELEE_EVENT);
+        return super.doHurtTarget(level, target);
     }
 }

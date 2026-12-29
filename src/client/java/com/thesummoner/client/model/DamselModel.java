@@ -166,5 +166,16 @@ public class DamselModel extends DemonModel {
         }
         jaw_l.yRot += Mth.sin(age * 0.25F) * 0.15F;
         jaw_r.yRot -= Mth.sin(age * 0.25F) * 0.15F;
+
+        // Ataque
+        float hit = strike(state);
+        float spell = casting(state);
+        lunge(state, 6.0F);
+        head.xRot += hit * 0.4F;
+        jaw_l.yRot += hit * 0.6F;
+        jaw_r.yRot -= hit * 0.6F;
+        tail1.xRot -= hit * 0.35F + spell * 0.25F;
+        tail2.xRot -= hit * 0.45F + spell * 0.3F;
+        tail3.xRot -= hit * 0.45F + spell * 0.3F;
     }
 }

@@ -27,6 +27,8 @@ public class SummonerProfile {
     private List<String> activeMissions = new ArrayList<>();
     private Map<String, Integer> missionProgress = new LinkedHashMap<>();
     private int academyArenaWins = 0;
+    private int tournamentWins = 0;
+    private boolean tournamentChampion = false;
     private boolean academySummoned = false;
     private boolean academyRecalled = false;
     private boolean academyStudied = false;
@@ -74,6 +76,9 @@ public class SummonerProfile {
         if (this.academyRank < AcademyCatalog.RANK_NONE || this.academyRank > AcademyCatalog.RANK_MASTER) {
             this.academyRank = AcademyCatalog.RANK_NONE;
         }
+        if (this.tournamentWins < 0 || this.tournamentWins > 3) {
+            this.tournamentWins = 0;
+        }
 
         // Migração automática de saves antigos v0.3.x
         if (this.hasDemon && this.boundDemons.isEmpty()) {
@@ -82,7 +87,7 @@ public class SummonerProfile {
                     : (this.demonSpecies != null ? this.demonSpecies : "the_summoner:salamander");
             int migratedClass = this.demonClass > 0
                     ? this.demonClass
-                    : ("the_summoner:lesser_mite".equals(migratedSpecies) ? 1 : 2);
+                    : (com.thesummoner.demon.DemonSpecies.LESSER_MITE.is(migratedSpecies) ? 1 : 2);
             int migratedLevel = Math.max(1, this.demonLevel);
             float migratedMaxHp = calculateMaxHealthForSpecies(migratedSpecies, migratedLevel);
             float migratedHp = (this.demonHealth > 0.0F && this.demonHealth <= migratedMaxHp)
@@ -121,11 +126,11 @@ public class SummonerProfile {
 
     public static float calculateMaxHealthForSpecies(String species, int level) {
         var entry = DemonSpeciesRegistry.getById(species);
-        if (entry != null && !"the_summoner:salamander".equals(species) && !"the_summoner:lesser_mite".equals(species)) {
+        if (entry != null && !com.thesummoner.demon.DemonSpecies.SALAMANDER.is(species) && !com.thesummoner.demon.DemonSpecies.LESSER_MITE.is(species)) {
             return 12.0F + entry.demonClass() * 8.0F + (level - 1) * 2.0F;
         }
         int extraLevels = Math.max(0, level - 1);
-        if ("the_summoner:lesser_mite".equals(species)) {
+        if (com.thesummoner.demon.DemonSpecies.LESSER_MITE.is(species)) {
             return 10.0F + extraLevels * 2.0F;
         }
         return 24.0F + extraLevels * 4.0F;
@@ -225,7 +230,7 @@ public class SummonerProfile {
     public int getInfusedLesserMiteCount() {
         int count = 0;
         for (BoundDemon demon : boundDemons) {
-            if (demon.isInfused() && "the_summoner:lesser_mite".equals(demon.getSpecies())) {
+            if (demon.isInfused() && com.thesummoner.demon.DemonSpecies.LESSER_MITE.is(demon.getSpecies())) {
                 count++;
             }
         }
@@ -363,6 +368,22 @@ public class SummonerProfile {
 
     public void addAcademyArenaWin() {
         this.academyArenaWins++;
+    }
+
+    public int getTournamentWins() {
+        return Math.max(0, tournamentWins);
+    }
+
+    public void setTournamentWins(int tournamentWins) {
+        this.tournamentWins = Math.max(0, Math.min(3, tournamentWins));
+    }
+
+    public boolean isTournamentChampion() {
+        return tournamentChampion;
+    }
+
+    public void setTournamentChampion(boolean tournamentChampion) {
+        this.tournamentChampion = tournamentChampion;
     }
 
     public boolean isAcademySummoned() {

@@ -62,12 +62,18 @@ public final class AcademyQuest {
         if (!(player.level() instanceof ServerLevel level) || player.isSpectator()) {
             return;
         }
+        // O cliente nao e confiavel: toda acao exige o professor certo por perto.
+        if (!player.isAlive() || !isNearProfessor(player, level, professor)) {
+            player.sendSystemMessage(Component.translatable("msg.the_summoner.academy.too_far"));
+            return;
+        }
         SummonerProfile profile = SummonerDataManager.getProfile(player.getUUID());
         switch (action) {
             case "accept" -> accept(player, profile, professor, missionId);
             case "turnin" -> turnIn(player, profile, professor, missionId);
             case "promote" -> promote(player, profile, professor);
             case "arena" -> AcademyArena.start(player, level, profile);
+            case "tournament" -> AcademyTournament.start(player, level, profile);
             case "study" -> study(player, level, profile, professor);
             default -> {
             }
@@ -75,9 +81,20 @@ public final class AcademyQuest {
         refreshProgress(profile);
         SummonerDataManager.saveProfile(player.getUUID());
         ModNetworking.syncProfile(player, profile);
-        if (!"arena".equals(action) && ServerPlayNetworking.canSend(player, OpenAcademyPayload.TYPE)) {
+        if (!"arena".equals(action) && !"tournament".equals(action) && ServerPlayNetworking.canSend(player, OpenAcademyPayload.TYPE)) {
             ServerPlayNetworking.send(player, new OpenAcademyPayload(professor));
         }
+    }
+
+    /** Distancia maxima, em blocos, entre o aluno e o professor. */
+    private static final double TALK_RANGE = 8.0D;
+
+    private static boolean isNearProfessor(ServerPlayer player, ServerLevel level, String professor) {
+        return !level.getEntitiesOfClass(ScholarEntity.class, player.getBoundingBox().inflate(TALK_RANGE),
+                scholar -> scholar.isAlive()
+                        && player.distanceToSqr(scholar) <= TALK_RANGE * TALK_RANGE
+                        && BuiltInRegistries.ENTITY_TYPE.getKey(scholar.getType()).getPath().equals(professor))
+                .isEmpty();
     }
 
     public static void onBind(ServerPlayer player) {

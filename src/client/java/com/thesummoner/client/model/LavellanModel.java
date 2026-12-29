@@ -98,6 +98,15 @@ public class LavellanModel extends DemonModel {
         for (int i = 0; i < chain.length; i++) {
             chain[i].yRot += Mth.sin(age * 0.1F + state.walkAnimationPos * 0.8F - i * 0.9F) * 0.25F;
         }
+
+        // Ataque
+        float hit = strike(state);
+        float spell = casting(state);
+        lunge(state, 5.0F);
+        head.xRot += hit * 0.6F - spell * 0.5F;
+        leg_fl.xRot -= hit * 0.9F;
+        leg_fr.xRot -= hit * 0.9F;
+        tail1.xRot += spell * 0.5F;
     }
 
     private void trot(DemonRenderState state, float rate, float power) {

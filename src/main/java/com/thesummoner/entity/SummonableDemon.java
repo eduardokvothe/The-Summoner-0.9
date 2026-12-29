@@ -36,6 +36,8 @@ public interface SummonableDemon {
     @Nullable
     UUID getFormerOwnerUUID();
 
+    AttackAnimation attackAnimation();
+
     default int getCombatLevel() {
         return 1;
     }

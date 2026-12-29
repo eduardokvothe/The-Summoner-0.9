@@ -1,0 +1,12 @@
+{
+  "parent": "the_summoner:orc_warlord",
+  "criteria": { "done": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "description": { "translate": "advancements.the_summoner.orc_pyramid.description" },
+    "frame": "challenge",
+    "icon": { "id": "the_summoner:orc_token" },
+    "title": { "translate": "advancements.the_summoner.orc_pyramid.title" }
+  },
+  "requirements": [["done"]],
+  "sends_telemetry_event": false
+}

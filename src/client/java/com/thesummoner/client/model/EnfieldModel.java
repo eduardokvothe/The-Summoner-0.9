@@ -101,6 +101,15 @@ public class EnfieldModel extends DemonModel {
         trot(state, 0.9F, 1.1F);
         tail1.yRot += Mth.sin(age * 0.12F) * 0.25F;
         tail2.yRot += Mth.sin(age * 0.12F - 1.0F) * 0.25F;
+
+        // Ataque
+        float hit = strike(state);
+        float spell = casting(state);
+        lunge(state, 5.0F);
+        body.xRot -= Math.max(0.0F, hit) * 0.3F + spell * 0.3F;
+        head.xRot += hit * 0.4F - spell * 0.6F;
+        leg_fl.xRot -= hit * 1.6F;
+        leg_fr.xRot -= hit * 1.3F;
     }
 
     private void trot(DemonRenderState state, float rate, float power) {

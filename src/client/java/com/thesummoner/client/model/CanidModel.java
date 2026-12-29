@@ -100,6 +100,15 @@ public class CanidModel extends DemonModel {
         jaw.xRot += 0.1F + Mth.sin(age * 0.2F) * 0.08F;
         tail1.yRot += Mth.sin(age * 0.15F) * 0.3F;
         tail2.yRot += Mth.sin(age * 0.15F - 1.0F) * 0.3F;
+
+        // Ataque
+        float hit = strike(state);
+        float spell = casting(state);
+        lunge(state, 6.0F);
+        head.xRot += hit * 0.35F - spell * 0.7F;
+        jaw.xRot += Math.max(0.0F, hit) * 0.7F + spell * 0.8F;
+        leg_fl.xRot -= hit * 1.0F;
+        leg_fr.xRot -= hit * 1.0F;
     }
 
     private void trot(DemonRenderState state, float rate, float power) {

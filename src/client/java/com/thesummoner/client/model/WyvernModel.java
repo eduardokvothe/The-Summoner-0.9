@@ -152,6 +152,16 @@ public class WyvernModel extends DemonModel {
             float swing = Mth.cos(state.walkAnimationPos * 0.6F) * Math.min(1.0F, state.walkAnimationSpeed);
             leg_l.xRot += swing * 0.8F; leg_r.xRot -= swing * 0.8F;
         }
+
+        // Ataque
+        float hit = strike(state);
+        float spell = casting(state);
+        lunge(state, 6.0F);
+        neck.xRot += hit * 0.7F - spell * 0.5F;
+        head.xRot -= hit * 0.3F;
+        jaw.xRot += Math.max(0.0F, hit) * 0.6F + spell * 0.8F;
+        wing_l.zRot -= spell * 0.7F;
+        wing_r.zRot += spell * 0.7F;
     }
 
     private void wings(float age, float rate, float power) {

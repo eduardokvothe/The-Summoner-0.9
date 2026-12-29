@@ -135,6 +135,16 @@ public class GryphonModel extends DemonModel {
             foldWings();
             trot(state, 0.6F, 0.9F);
         }
+
+        // Ataque
+        float hit = strike(state);
+        float spell = casting(state);
+        lunge(state, 5.0F);
+        head.xRot += hit * 0.7F - spell * 0.5F;
+        leg_fl.xRot -= hit * 1.5F;
+        leg_fr.xRot -= hit * 1.5F;
+        wing_l.zRot -= spell * 0.9F;
+        wing_r.zRot += spell * 0.9F;
     }
 
     private void trot(DemonRenderState state, float rate, float power) {

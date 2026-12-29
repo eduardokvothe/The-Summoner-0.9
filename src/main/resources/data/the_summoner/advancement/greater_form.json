@@ -1,0 +1,12 @@
+{
+  "parent": "the_summoner:demon_five",
+  "criteria": { "done": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "description": { "translate": "advancements.the_summoner.greater_form.description" },
+    "frame": "goal",
+    "icon": { "id": "the_summoner:pentacle_stone" },
+    "title": { "translate": "advancements.the_summoner.greater_form.title" }
+  },
+  "requirements": [["done"]],
+  "sends_telemetry_event": false
+}

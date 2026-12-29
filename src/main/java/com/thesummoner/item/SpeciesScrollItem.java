@@ -79,8 +79,8 @@ public class SpeciesScrollItem extends Item {
             return InteractionResult.FAIL;
         }
 
-        String baseName = this.species.endsWith(":lesser_mite") ? "Ácaro"
-                : this.species.endsWith(":salamander") ? "Ignatius" : entry.name();
+        com.thesummoner.demon.DemonSpecies known = com.thesummoner.demon.DemonSpecies.of(this.species);
+        String baseName = known != null && known.nickname() != null ? known.nickname() : entry.name();
         String demonName = profile.generateDefaultDemonName(this.species, baseName);
         float maxHp = SummonerProfile.calculateMaxHealthForSpecies(this.species, 1);
 

@@ -28,23 +28,11 @@ public final class DemonBond {
     }
 
     public static boolean isFireBond(String species) {
-        return species != null && (species.endsWith(":salamander")
-                || species.endsWith(":phoenix")
-                || species.endsWith(":wyvern")
-                || species.endsWith(":pyrausta")
-                || species.endsWith(":drake"));
+        return DemonSpecies.has(species, DemonSpecies.Trait.FIREPROOF_BOND);
     }
 
     public static boolean isPoisonBond(String species) {
-        return species != null && (species.endsWith(":lesser_mite")
-                || species.endsWith(":scarab_mite")
-                || species.endsWith(":gorgon")
-                || species.endsWith(":lavellan")
-                || species.endsWith(":damsel")
-                || species.endsWith(":coatl")
-                || species.endsWith(":arach")
-                || species.endsWith(":vesp")
-                || species.endsWith(":mite"));
+        return DemonSpecies.has(species, DemonSpecies.Trait.VENOM_BOND);
     }
 
     public static boolean isRideable(String species) {
@@ -52,12 +40,10 @@ public final class DemonBond {
     }
 
     public static boolean isGroundMount(String species) {
-        return species != null && (species.endsWith(":canid") || species.endsWith(":sleipnir") || species.endsWith(":hydra"));
+        return DemonSpecies.has(species, DemonSpecies.Trait.GROUND_MOUNT);
     }
 
     public static boolean isFlyingMount(String species) {
-        return species != null && (species.endsWith(":gryphon") || species.endsWith(":wyvern")
-                || species.endsWith(":hippogriff") || species.endsWith(":ahool")
-                || species.endsWith(":drake"));
+        return DemonSpecies.has(species, DemonSpecies.Trait.FLYING_MOUNT);
     }
 }

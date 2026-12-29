@@ -16,6 +16,8 @@ public class BoundDemon {
     private boolean infused = true;
     private String bondId;
     private int resummonCooldown;
+    private int vessel;
+    private String vesselId;
 
     @Nullable
     private transient UUID activeEntityUuid;
@@ -42,11 +44,17 @@ public class BoundDemon {
         if ("the_summoner:mite".equals(this.species)) {
             this.species = "the_summoner:lesser_mite";
         }
+        boolean mite = com.thesummoner.demon.DemonSpecies.LESSER_MITE.is(this.species);
         if (this.name == null || this.name.isBlank()) {
-            this.name = "the_summoner:lesser_mite".equals(this.species) ? "Ácaro" : "Ignatius";
+            this.name = mite ? "Ácaro" : "Ignatius";
         }
         if (this.demonClass < 1) {
-            this.demonClass = "the_summoner:lesser_mite".equals(this.species) ? 1 : 2;
+            this.demonClass = mite ? 1 : 2;
+        }
+        if (this.vessel < 0 || this.vessel > com.thesummoner.demon.VesselKind.TATTOO
+                || (this.vessel == com.thesummoner.demon.VesselKind.LEATHER && (this.vesselId == null || this.vesselId.isBlank()))) {
+            this.vessel = com.thesummoner.demon.VesselKind.SCROLL;
+            this.vesselId = null;
         }
         if (this.level < 1) {
             this.level = 1;
@@ -169,5 +177,18 @@ public class BoundDemon {
 
     public boolean isOnResummonCooldown() {
         return getResummonCooldown() > 0;
+    }
+
+    public int getVessel() {
+        return vessel;
+    }
+
+    public String getVesselId() {
+        return vesselId == null ? "" : vesselId;
+    }
+
+    public void setVessel(int vessel, @Nullable String vesselId) {
+        this.vessel = vessel;
+        this.vesselId = vesselId;
     }
 }

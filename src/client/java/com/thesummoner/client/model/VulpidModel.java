@@ -116,6 +116,17 @@ public class VulpidModel extends DemonModel {
             base[i].xRot += Mth.cos(age * 0.13F + i * 1.7F) * 0.1F;
             end[i].xRot += Mth.sin(age * 0.13F + i * 1.7F) * 0.2F;
         }
+
+        // Ataque
+        float hit = strike(state);
+        float spell = casting(state);
+        lunge(state, 6.0F);
+        head.xRot += hit * 0.5F - spell * 0.5F;
+        leg_fl.xRot -= hit * 1.1F;
+        leg_fr.xRot -= hit * 1.1F;
+        for (ModelPart t : new ModelPart[] {taila1, tailb1, tailc1}) {
+            t.xRot += spell * 0.7F;
+        }
     }
 
     private void trot(DemonRenderState state, float rate, float power) {

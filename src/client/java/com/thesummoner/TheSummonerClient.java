@@ -23,7 +23,7 @@ import com.thesummoner.client.gui.RuneWheelScreen;
 import com.thesummoner.client.renderer.DemonRenderer;
 import com.thesummoner.client.renderer.OrcRenderer;
 import com.thesummoner.entity.OrcEntity;
-import com.thesummoner.entity.SalamanderEntity;
+import com.thesummoner.entity.DemonEntity;
 import com.thesummoner.client.renderer.LesserMiteRenderer;
 import com.thesummoner.network.OpenAcademyPayload;
 import com.thesummoner.network.RequestSyncProfilePayload;
@@ -81,13 +81,17 @@ public class TheSummonerClient implements ClientModInitializer {
             new KeyMapping("key.the_summoner.demon_target", InputConstants.KEY_G, KeyMapping.Category.MISC)
     );
 
+    public static final KeyMapping VESSEL_KEY = KeyMappingHelper.registerKeyMapping(
+            new KeyMapping("key.the_summoner.vessels", InputConstants.KEY_K, KeyMapping.Category.MISC)
+    );
+
     private static String syncedSelection;
 
     @Override
     public void onInitializeClient() {
         ModEntities.ETHER_DEMONS.forEach((species, type) -> {
             String name = species.substring(species.indexOf(':') + 1);
-            TheSummonerClient.<SalamanderEntity>registerRenderer(type, context -> new DemonRenderer(context, name));
+            TheSummonerClient.<DemonEntity>registerRenderer(type, context -> new DemonRenderer(context, name));
         });
 
         DemonHud.register();
@@ -96,6 +100,12 @@ public class TheSummonerClient implements ClientModInitializer {
             while (RUNE_KEY.consumeClick()) {
                 if (client.player != null && client.gui.screen() == null) {
                     client.gui.setScreen(new RuneWheelScreen());
+                }
+            }
+            while (VESSEL_KEY.consumeClick()) {
+                if (client.player != null && client.gui.screen() == null) {
+                    ClientPlayNetworking.send(new RequestSyncProfilePayload());
+                    client.gui.setScreen(new com.thesummoner.client.gui.VesselScreen());
                 }
             }
             while (ATTACK_KEY.consumeClick()) {
@@ -213,7 +223,7 @@ public class TheSummonerClient implements ClientModInitializer {
     private static DemonModel npcModel(String name) {
         return switch (name) {
             case "vocans_quartermaster" -> new GoodwinModel(GoodwinModel.createBodyLayer().bakeRoot());
-            case "ether_scout" -> new ArcturusModel(ArcturusModel.createBodyLayer().bakeRoot());
+            case "ether_scout", "corcillum_herald" -> new ArcturusModel(ArcturusModel.createBodyLayer().bakeRoot());
             default -> new LovettModel(LovettModel.createBodyLayer().bakeRoot());
         };
     }
@@ -221,7 +231,7 @@ public class TheSummonerClient implements ClientModInitializer {
     private static String npcTexture(String name) {
         return switch (name) {
             case "vocans_quartermaster" -> "major_goodwin";
-            case "ether_scout" -> "captain_arcturus";
+            case "ether_scout", "corcillum_herald" -> "captain_arcturus";
             default -> "captain_lovett";
         };
     }

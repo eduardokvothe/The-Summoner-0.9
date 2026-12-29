@@ -157,6 +157,17 @@ public class ScarabMiteModel extends DemonModel {
             wing_l.zRot = -0.35F - beat; wing_r.zRot = 0.35F + beat;
             wing_l.yRot = -0.3F; wing_r.yRot = 0.3F;
         }
+
+        // Ataque
+        float hit = strike(state);
+        float spell = casting(state);
+        lunge(state, 4.0F);
+        head.xRot += hit * 0.4F;
+        jaw_l.yRot += hit * 0.9F + spell * 0.4F;
+        jaw_r.yRot -= hit * 0.9F + spell * 0.4F;
+        body.xRot += hit * 0.3F - spell * 0.3F;
+        elytron_l.zRot -= spell * 0.8F;
+        elytron_r.zRot += spell * 0.8F;
     }
 
     private void tripod(DemonRenderState state, float rate, float power) {

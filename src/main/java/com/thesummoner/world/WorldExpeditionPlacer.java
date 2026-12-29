@@ -20,6 +20,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.levelgen.Heightmap;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -37,12 +40,15 @@ public final class WorldExpeditionPlacer {
     public static void register() {
         // Durante o CHUNK_LOAD o chunk ainda nao esta pronto: acessar o mundo aqui trava o servidor.
         ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
+            int x = chunk.getPos().getMiddleBlockX();
+            int z = chunk.getPos().getMiddleBlockZ();
             if (!generated) {
+                if (level.dimension() == Level.OVERWORLD) {
+                    PENDING.add(new Pending(level, x, z, Site.REMEMBER));
+                }
                 return;
             }
             RandomSource random = level.getRandom();
-            int x = chunk.getPos().getMiddleBlockX();
-            int z = chunk.getPos().getMiddleBlockZ();
             if (level.dimension() == Level.OVERWORLD) {
                 if (Math.floorMod(x * 31 + z * 17, 97) == 0 && random.nextFloat() < 0.55F) {
                     PENDING.add(new Pending(level, x, z, Site.TOWER));
@@ -50,6 +56,10 @@ public final class WorldExpeditionPlacer {
                     PENDING.add(new Pending(level, x, z, Site.SHRINE));
                 } else if (Math.floorMod(x * 7 + z * 19, 89) == 0 && random.nextFloat() < 0.25F) {
                     PENDING.add(new Pending(level, x + 2, z + 2, Site.WANDERER));
+                } else if (Math.floorMod(x * 41 + z * 11, 211) == 0 && random.nextFloat() < 0.70F) {
+                    PENDING.add(new Pending(level, x, z, Site.CORCILLUM));
+                } else if (Math.floorMod(x * 23 + z * 37, 173) == 0 && random.nextFloat() < 0.65F) {
+                    PENDING.add(new Pending(level, x, z, Site.PYRAMID));
                 }
             } else if (level.dimension() == EtherTravel.ETHER) {
                 if (Math.floorMod(x * 11 + z * 23, 73) == 0) {
@@ -69,16 +79,26 @@ public final class WorldExpeditionPlacer {
                 if (level.getServer() != server) {
                     continue;
                 }
-                if (level.getChunkSource().getChunkNow(pending.x >> 4, pending.z >> 4) == null) {
+                int reach = pending.site == Site.CORCILLUM ? CorcillumBuilder.RADIUS + 2
+                        : pending.site == Site.PYRAMID ? OrcPyramidBuilder.RADIUS + 2 : 0;
+                if (!areaReady(level, pending.x, pending.z, reach)) {
                     if (++pending.attempts <= 200) {
                         PENDING.add(pending);
                     }
                     continue;
                 }
+                if (pending.site == Site.REMEMBER) {
+                    remember(level, pending.x, pending.z);
+                    continue;
+                }
                 BlockPos origin = surface(level, pending.x, pending.z);
-                if ((pending.site == Site.TOWER || pending.site == Site.SHRINE || pending.site == Site.RUIN)
+                int radius = pending.site == Site.CORCILLUM ? CorcillumBuilder.RADIUS
+                        : pending.site == Site.PYRAMID ? OrcPyramidBuilder.RADIUS
+                        : pending.site == Site.RUIN ? 3 : pending.site == Site.TOWER ? OrcTowerBuilder.RADIUS : 2;
+                if ((pending.site == Site.TOWER || pending.site == Site.SHRINE || pending.site == Site.RUIN
+                        || pending.site == Site.CORCILLUM || pending.site == Site.PYRAMID)
                         && (DemonHabitats.hasHabitat(level, pending.x, pending.z)
-                        || StructureCompat.blocksExpeditionSite(level, origin, pending.site == Site.RUIN ? 3 : 2))) {
+                        || StructureCompat.blocksExpeditionSite(level, origin, radius))) {
                     continue;
                 }
                 switch (pending.site) {
@@ -86,6 +106,8 @@ public final class WorldExpeditionPlacer {
                     case SHRINE -> placeShrine(level, origin);
                     case WANDERER -> spawnNpc(level, origin, "wandering_summoner");
                     case RUIN -> placeEtherRuin(level, origin);
+                    case CORCILLUM -> placeCorcillum(level, origin);
+                    case PYRAMID -> placePyramid(level, origin);
                 }
             }
         });
@@ -93,10 +115,16 @@ public final class WorldExpeditionPlacer {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             PENDING.clear();
             PLACED.clear();
+            LANDMARKS.clear();
         });
     }
 
-    private enum Site { TOWER, SHRINE, WANDERER, RUIN }
+    private enum Site { TOWER, SHRINE, WANDERER, RUIN, CORCILLUM, PYRAMID, REMEMBER }
+
+    public record Landmark(String kind, BlockPos pos) {
+    }
+
+    private static final Map<String, Landmark> LANDMARKS = new ConcurrentHashMap<>();
 
     private static final class Pending {
         private final ServerLevel level;
@@ -113,6 +141,119 @@ public final class WorldExpeditionPlacer {
         }
     }
 
+    public static List<Landmark> landmarksNear(ServerLevel level, int x, int z, int chunkRadius) {
+        List<Landmark> found = new ArrayList<>();
+        int reach = chunkRadius * 16;
+        for (Landmark landmark : LANDMARKS.values()) {
+            if (Math.abs(landmark.pos.getX() - x) <= reach && Math.abs(landmark.pos.getZ() - z) <= reach
+                    && level.dimension() == Level.OVERWORLD) {
+                found.add(landmark);
+            }
+        }
+        return found;
+    }
+
+    private static boolean areaReady(ServerLevel level, int x, int z, int reach) {
+        if (reach <= 0) {
+            return level.getChunkSource().getChunkNow(x >> 4, z >> 4) != null;
+        }
+        for (int cx = (x - reach) >> 4; cx <= (x + reach) >> 4; cx++) {
+            for (int cz = (z - reach) >> 4; cz <= (z + reach) >> 4; cz++) {
+                if (level.getChunkSource().getChunkNow(cx, cz) == null) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private static void remember(ServerLevel level, int x, int z) {
+        BlockPos origin = surface(level, x, z);
+        if (CorcillumBuilder.present(level, origin)) {
+            LANDMARKS.putIfAbsent("corcillum@" + x + "," + z, new Landmark("corcillum", origin));
+        } else if (OrcPyramidBuilder.present(level, origin)) {
+            LANDMARKS.putIfAbsent("pyramid@" + x + "," + z, new Landmark("pyramid", origin));
+        }
+    }
+
+    private static void placeCorcillum(ServerLevel level, BlockPos origin) {
+        String key = "corcillum@" + origin.getX() + "," + origin.getZ();
+        if (!PLACED.add(key) || CorcillumBuilder.present(level, origin)) {
+            LANDMARKS.putIfAbsent(key, new Landmark("corcillum", origin));
+            return;
+        }
+        var biome = level.getBiome(origin);
+        if (biome.is(net.minecraft.tags.BiomeTags.IS_OCEAN) || biome.is(net.minecraft.tags.BiomeTags.IS_RIVER)
+                || biome.is(net.minecraft.tags.BiomeTags.IS_BEACH) || biome.is(net.minecraft.tags.BiomeTags.IS_JUNGLE)) {
+            return;
+        }
+        CorcillumBuilder.build(level, origin);
+        LANDMARKS.put(key, new Landmark("corcillum", origin));
+        spawnNpc(level, origin.offset(0, 1, 2), "corcillum_herald");
+        spawnGuard(level, origin.offset(-3, 1, 12));
+        spawnGuard(level, origin.offset(3, 1, 12));
+        spawnGuard(level, origin.offset(0, 1, -6));
+        TheSummonerMod.LOGGER.info("Corcillum erguida em {}", origin.toShortString());
+    }
+
+    private static void placePyramid(ServerLevel level, BlockPos origin) {
+        String key = "pyramid@" + origin.getX() + "," + origin.getZ();
+        if (!PLACED.add(key) || OrcPyramidBuilder.present(level, origin)) {
+            LANDMARKS.putIfAbsent(key, new Landmark("pyramid", origin));
+            return;
+        }
+        var biome = level.getBiome(origin);
+        if (!biome.is(net.minecraft.tags.BiomeTags.IS_JUNGLE) && !biome.is(net.minecraft.tags.BiomeTags.IS_SAVANNA)
+                && !biome.is(net.minecraft.tags.BiomeTags.IS_BADLANDS)) {
+            return;
+        }
+        OrcPyramidBuilder.build(level, origin);
+        LANDMARKS.put(key, new Landmark("pyramid", origin));
+        spawnBoss(level, OrcPyramidBuilder.summit(origin), false);
+        var boss = level.getEntitiesOfClass(SummonerBossEntity.class, new net.minecraft.world.phys.AABB(OrcPyramidBuilder.summit(origin)).inflate(4.0D));
+        if (!boss.isEmpty()) {
+            boss.get(0).addTag("the_summoner_khan");
+            boss.get(0).setCustomName(Component.translatable("entity.the_summoner.orc_khan"));
+        }
+        spawnOrc(level, origin.offset(2, 1, 2), true);
+        spawnOrc(level, origin.offset(-2, 1, 1), false);
+        for (int i = 0; i < 4; i++) {
+            var goblin = ModEntities.GOBLIN.create(level, EntitySpawnReason.STRUCTURE);
+            if (goblin == null) {
+                continue;
+            }
+            BlockPos pit = OrcPyramidBuilder.pit(origin).offset(i - 1, 0, (i % 2) * 2 - 1);
+            goblin.setPos(pit.getX() + 0.5D, pit.getY(), pit.getZ() + 0.5D);
+            goblin.setPersistenceRequired();
+            level.addFreshEntity(goblin);
+        }
+        TheSummonerMod.LOGGER.info("Pirâmide orc erguida em {}", origin.toShortString());
+    }
+
+    private static void spawnGuard(ServerLevel level, BlockPos pos) {
+        var guard = ModEntities.HOMINUM_GUARD.create(level, EntitySpawnReason.STRUCTURE);
+        if (guard == null) {
+            return;
+        }
+        guard.setPos(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
+        guard.setCustomName(Component.translatable("entity.the_summoner.hominum_guard"));
+        guard.setCustomNameVisible(true);
+        guard.setPersistenceRequired();
+        level.addFreshEntity(guard);
+    }
+
+    private static void spawnOrc(ServerLevel level, BlockPos pos, boolean shaman) {
+        var type = shaman ? ModEntities.ORC_SHAMAN : ModEntities.ORC_WARRIOR;
+        var orc = type.create(level, EntitySpawnReason.STRUCTURE);
+        if (orc == null) {
+            return;
+        }
+        orc.setPos(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
+        orc.applyThreat(18, shaman);
+        orc.setPersistenceRequired();
+        level.addFreshEntity(orc);
+    }
+
     private static BlockPos surface(ServerLevel level, int x, int z) {
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         return new BlockPos(x, y, z);
@@ -123,31 +264,8 @@ public final class WorldExpeditionPlacer {
         if (!PLACED.add(key) || level.getBlockState(origin).is(Blocks.COBBLED_DEEPSLATE)) {
             return;
         }
-        for (int dy = 0; dy <= 8; dy++) {
-            for (int dx = -2; dx <= 2; dx++) {
-                for (int dz = -2; dz <= 2; dz++) {
-                    boolean edge = Math.abs(dx) == 2 || Math.abs(dz) == 2;
-                    BlockPos pos = origin.offset(dx, dy, dz);
-                    if (dy == 0) {
-                        level.setBlock(pos, Blocks.COBBLED_DEEPSLATE.defaultBlockState(), 3);
-                    } else if (edge) {
-                        level.setBlock(pos, dy == 8 ? Blocks.COBBLED_DEEPSLATE_WALL.defaultBlockState()
-                                : Blocks.COBBLED_DEEPSLATE.defaultBlockState(), 3);
-                    } else {
-                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-                    }
-                }
-            }
-        }
-        level.setBlock(origin.offset(0, 1, 2), Blocks.AIR.defaultBlockState(), 3);
-        level.setBlock(origin.offset(0, 2, 2), Blocks.AIR.defaultBlockState(), 3);
-        level.setBlock(origin.offset(0, 1, 0), Blocks.CHEST.defaultBlockState(), 3);
-        if (level.getBlockEntity(origin.offset(0, 1, 0)) instanceof ChestBlockEntity chest) {
-            chest.setItem(0, new ItemStack(ModItems.ORC_TOKEN, 2));
-            chest.setItem(1, new ItemStack(ModItems.HEALING_SALVE));
-            chest.setChanged();
-        }
-        spawnBoss(level, origin.offset(0, 1, 0), false);
+        OrcTowerBuilder.build(level, origin);
+        spawnBoss(level, OrcTowerBuilder.bossPos(origin), false);
         TheSummonerMod.LOGGER.info("Torre orc erguida em {}", origin.toShortString());
     }
 

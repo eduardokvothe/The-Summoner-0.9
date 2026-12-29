@@ -96,5 +96,14 @@ public class KappaModel extends DemonModel {
             arm_l.xRot -= jump * 0.7F; arm_r.xRot -= jump * 0.7F;
             leg_l.xRot += jump * 0.9F; leg_r.xRot += jump * 0.9F;
         }
+
+        // Ataque
+        float hit = strike(state);
+        float spell = casting(state);
+        lunge(state, 5.0F);
+        head.xRot += hit * 0.5F - spell * 0.4F;
+        arm_l.xRot -= hit * 1.6F;
+        arm_r.xRot -= hit * 1.6F;
+        throat.y += spell * 1.5F;
     }
 }

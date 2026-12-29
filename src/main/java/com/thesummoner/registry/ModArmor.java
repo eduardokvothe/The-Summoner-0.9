@@ -52,6 +52,25 @@ public final class ModArmor {
             ETHER_ASSET
     );
 
+    public static final ResourceKey<EquipmentAsset> WORN_LEATHER_ASSET =
+            ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(TheSummonerMod.MOD_ID, "worn_leather"));
+
+    public static final ArmorMaterial WORN_LEATHER = new ArmorMaterial(
+            20,
+            Map.of(
+                    ArmorType.HELMET, 1,
+                    ArmorType.CHESTPLATE, 4,
+                    ArmorType.LEGGINGS, 2,
+                    ArmorType.BOOTS, 1
+            ),
+            15,
+            SoundEvents.ARMOR_EQUIP_LEATHER,
+            0.0F,
+            0.0F,
+            ItemTags.REPAIRS_LEATHER_ARMOR,
+            WORN_LEATHER_ASSET
+    );
+
     private ModArmor() {
     }
 }

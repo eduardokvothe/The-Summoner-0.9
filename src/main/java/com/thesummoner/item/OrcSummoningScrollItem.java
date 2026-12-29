@@ -6,7 +6,7 @@ import com.thesummoner.data.BoundDemon;
 import com.thesummoner.data.SummonerDataManager;
 import com.thesummoner.data.SummonerProfile;
 import com.thesummoner.entity.LesserMiteEntity;
-import com.thesummoner.entity.SalamanderEntity;
+import com.thesummoner.entity.DemonEntity;
 import com.thesummoner.entity.SummonableDemon;
 import com.thesummoner.network.ModNetworking;
 import net.minecraft.core.particles.ParticleTypes;

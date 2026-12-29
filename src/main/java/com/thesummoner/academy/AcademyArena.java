@@ -31,8 +31,12 @@ public final class AcademyArena {
     private AcademyArena() {
     }
 
+    public static boolean busy(UUID player) {
+        return BOUTS.containsKey(player);
+    }
+
     public static void start(ServerPlayer player, ServerLevel level, SummonerProfile profile) {
-        if (BOUTS.containsKey(player.getUUID())) {
+        if (BOUTS.containsKey(player.getUUID()) || AcademyTournament.busy(player.getUUID())) {
             player.sendSystemMessage(Component.translatable("msg.the_summoner.arena.busy"));
             return;
         }

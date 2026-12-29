@@ -97,6 +97,10 @@ public class SummonerBossEntity extends PathfinderMob {
             BountyBoard.onBossKill(serverPlayer, isEtherWarden() ? "ether_warden" : "orc_warlord");
             com.thesummoner.advancement.SummonerAdvancements.grant(serverPlayer,
                     isEtherWarden() ? "ether_warden" : "orc_warlord");
+            if (this.entityTags().contains("the_summoner_khan")) {
+                this.spawnAtLocation(level, new ItemStack(ModItems.ETHER_SHARD, 3));
+                com.thesummoner.advancement.SummonerAdvancements.grant(serverPlayer, "orc_pyramid");
+            }
         }
     }
 

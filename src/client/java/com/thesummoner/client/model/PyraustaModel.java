@@ -146,6 +146,18 @@ public class PyraustaModel extends DemonModel {
             wing_l.yRot = -0.7F;  wing_r.yRot = 0.7F;
             lizard(state, 1.0F, 0.9F);
         }
+
+        // Ataque
+        float hit = strike(state);
+        float spell = casting(state);
+        lunge(state, 4.0F);
+        head.xRot += hit * 0.3F - spell * 0.4F;
+        tail1.xRot += hit * 0.7F;
+        tail2.xRot += hit * 0.8F;
+        tail3.xRot += hit * 0.8F;
+        stinger.xRot += hit * 0.7F;
+        antenna_l.xRot += spell * 0.5F;
+        antenna_r.xRot += spell * 0.5F;
     }
 
     private void lizard(DemonRenderState state, float rate, float power) {

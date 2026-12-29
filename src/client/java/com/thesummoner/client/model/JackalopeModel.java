@@ -102,6 +102,16 @@ public class JackalopeModel extends DemonModel {
         ear_l.xRot += twitch; ear_r.xRot -= twitch * 0.4F;
         nose.y += Mth.sin(age * 0.9F) * 0.15F;
         hop(state, 0.9F);
+
+        // Ataque
+        float hit = strike(state);
+        float spell = casting(state);
+        lunge(state, 5.0F);
+        head.xRot += hit * 0.9F - spell * 0.5F;
+        ear_l.xRot -= hit * 0.8F + spell * 0.3F;
+        ear_r.xRot -= hit * 0.8F + spell * 0.3F;
+        leg_bl.xRot += hit * 0.8F;
+        leg_br.xRot += hit * 0.8F;
     }
 
     private void hop(DemonRenderState state, float rate) {

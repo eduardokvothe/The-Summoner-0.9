@@ -5,42 +5,32 @@ import com.thesummoner.data.DemonSpeciesRegistry;
 import com.thesummoner.loot.ScrollRarity;
 import com.thesummoner.registry.ModEntities;
 import com.thesummoner.registry.ModItems;
-import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.arrow.Arrow;
-import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.EnumSet;
 import java.util.List;
 import java.util.UUID;
 
@@ -147,9 +137,9 @@ public class OrcEntity extends PathfinderMob {
 
     /** O demonio ligado a este Orc, se estiver carregado. Ponto de entrada para o futuro combate entre demonios. */
     @Nullable
-    public SalamanderEntity getDemon() {
+    public DemonEntity getDemon() {
         if (this.demonUUID != null && this.level() instanceof ServerLevel serverLevel
-                && serverLevel.getEntity(this.demonUUID) instanceof SalamanderEntity demon) {
+                && serverLevel.getEntity(this.demonUUID) instanceof DemonEntity demon) {
             return demon;
         }
         return null;
@@ -227,7 +217,7 @@ public class OrcEntity extends PathfinderMob {
         if (!(this.level() instanceof ServerLevel level)) {
             return;
         }
-        SalamanderEntity demon = getDemon();
+        DemonEntity demon = getDemon();
         // Orcs salvos antes desta versao nao tem a especie anotada.
         String species = !this.demonSpecies.isEmpty() ? this.demonSpecies : demon != null ? demon.getSpeciesId() : "";
         if (demon != null) {
@@ -287,6 +277,10 @@ public class OrcEntity extends PathfinderMob {
     public boolean doHurtTarget(ServerLevel level, Entity target) {
         level.broadcastEntityEvent(this, ATTACK_EVENT);
         return super.doHurtTarget(level, target);
+    }
+
+    void swingWeapon(ServerLevel level) {
+        level.broadcastEntityEvent(this, ATTACK_EVENT);
     }
 
     @Override
@@ -350,146 +344,5 @@ public class OrcEntity extends PathfinderMob {
                 })
                 .toList();
         return nearest.isEmpty() ? all : nearest;
-    }
-
-    /** Qualquer Orc pode montar um rinoceronte livre: na hora da luta ou de vez em quando. */
-    private static class MountRhinoGoal extends Goal {
-        private final OrcEntity orc;
-        @Nullable
-        private WarRhinoEntity rhino;
-        private int ticks;
-
-        MountRhinoGoal(OrcEntity orc) {
-            this.orc = orc;
-            this.setFlags(EnumSet.of(Flag.MOVE));
-        }
-
-        @Override
-        public boolean canUse() {
-            if (orc.isPassenger() || (orc.getTarget() == null && orc.getRandom().nextInt(300) != 0)) {
-                return false;
-            }
-            WarRhinoEntity nearest = null;
-            for (WarRhinoEntity candidate : orc.level().getEntitiesOfClass(WarRhinoEntity.class,
-                    orc.getBoundingBox().inflate(16.0D), r -> r.isAlive() && r.getPassengers().isEmpty())) {
-                if (nearest == null || orc.distanceToSqr(candidate) < orc.distanceToSqr(nearest)) {
-                    nearest = candidate;
-                }
-            }
-            this.rhino = nearest;
-            return nearest != null;
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            return !orc.isPassenger() && rhino != null && rhino.isAlive() && rhino.getPassengers().isEmpty() && ticks < 100;
-        }
-
-        @Override
-        public void start() {
-            this.ticks = 0;
-        }
-
-        @Override
-        public void stop() {
-            this.rhino = null;
-        }
-
-        @Override
-        public void tick() {
-            if (rhino == null) return;
-            ticks++;
-            orc.getNavigation().moveTo(rhino, 1.2D);
-            if (orc.distanceToSqr(rhino) < 6.0D) {
-                orc.startRiding(rhino);
-            }
-        }
-    }
-
-    /** Arqueiro atira flechas; Xama lanca fogo e cura o proprio demonio. */
-    private static class RangedOrcGoal extends Goal {
-        private final OrcEntity orc;
-        private int cooldown = 20;
-
-        RangedOrcGoal(OrcEntity orc) {
-            this.orc = orc;
-            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
-        }
-
-        @Override
-        public boolean canUse() {
-            LivingEntity target = orc.getTarget();
-            return target != null && target.isAlive();
-        }
-
-        @Override
-        public boolean requiresUpdateEveryTick() {
-            return true;
-        }
-
-        @Override
-        public void start() {
-            orc.setAggressive(true);
-        }
-
-        @Override
-        public void stop() {
-            orc.setAggressive(false);
-            orc.getNavigation().stop();
-        }
-
-        @Override
-        public void tick() {
-            LivingEntity target = orc.getTarget();
-            if (target == null || !(orc.level() instanceof ServerLevel level)) {
-                return;
-            }
-            orc.getLookControl().setLookAt(target, 30.0F, 30.0F);
-            boolean sees = orc.hasLineOfSight(target);
-            if (sees && orc.distanceToSqr(target) <= 196.0D) {
-                orc.getNavigation().stop();
-            } else {
-                orc.getNavigation().moveTo(target, 1.1D);
-            }
-            if (cooldown > 0) {
-                cooldown--;
-                return;
-            }
-            if (!sees || orc.distanceToSqr(target) > 400.0D) {
-                return;
-            }
-            level.broadcastEntityEvent(orc, ATTACK_EVENT);
-            if (orc.getKind() == Kind.ARCHER) {
-                shootArrow(level, target);
-                cooldown = 40;
-            } else {
-                castSpell(level, target);
-                cooldown = 60;
-            }
-        }
-
-        private void shootArrow(ServerLevel level, LivingEntity target) {
-            Arrow arrow = new Arrow(level, orc, new ItemStack(Items.ARROW), null);
-            double dx = target.getX() - orc.getX();
-            double dz = target.getZ() - orc.getZ();
-            double dy = target.getY(0.33D) - arrow.getY() + Math.sqrt(dx * dx + dz * dz) * 0.2D;
-            arrow.shoot(dx, dy, dz, 1.6F, 6.0F);
-            level.addFreshEntity(arrow);
-            level.playSound(null, orc.blockPosition(), SoundEvents.ARROW_SHOOT, SoundSource.HOSTILE, 1.0F, 0.8F);
-        }
-
-        private void castSpell(ServerLevel level, LivingEntity target) {
-            SalamanderEntity demon = orc.getDemon();
-            if (demon != null && demon.getHealth() < demon.getMaxHealth() * 0.6F) {
-                demon.heal(8.0F);
-                level.sendParticles(ParticleTypes.WITCH, demon.getX(), demon.getY() + 0.5D, demon.getZ(), 20, 0.3D, 0.3D, 0.3D, 0.1D);
-                return;
-            }
-            Vec3 dir = new Vec3(target.getX() - orc.getX(), target.getY(0.5D) - orc.getEyeY(), target.getZ() - orc.getZ()).normalize();
-            SmallFireball fireball = new SmallFireball(level, orc, dir);
-            fireball.setPos(orc.getX() + dir.x * 0.8D, orc.getEyeY(), orc.getZ() + dir.z * 0.8D);
-            level.addFreshEntity(fireball);
-            level.playSound(null, orc.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 0.8F, 0.7F);
-        }
     }
 }

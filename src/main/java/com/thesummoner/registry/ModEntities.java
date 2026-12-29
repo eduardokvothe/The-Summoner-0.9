@@ -1,5 +1,6 @@
 package com.thesummoner.registry;
 
+import com.thesummoner.demon.DemonSpecies;
 import com.thesummoner.TheSummonerMod;
 import com.thesummoner.data.DemonSpeciesRegistry;
 import com.thesummoner.entity.EtherDemonEntity;
@@ -14,7 +15,7 @@ import com.thesummoner.entity.WarRhinoEntity;
 import com.thesummoner.entity.SummonerBossEntity;
 import com.thesummoner.entity.SummonerNpcEntity;
 import net.minecraft.world.entity.Entity;
-import com.thesummoner.entity.SalamanderEntity;
+import com.thesummoner.entity.DemonEntity;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -54,10 +55,10 @@ public class ModEntities {
     public static final ResourceKey<EntityType<?>> SALAMANDER_KEY =
             ResourceKey.create(Registries.ENTITY_TYPE, SALAMANDER_ID);
 
-    public static final EntityType<SalamanderEntity> SALAMANDER = Registry.register(
+    public static final EntityType<DemonEntity> SALAMANDER = Registry.register(
             BuiltInRegistries.ENTITY_TYPE,
             SALAMANDER_ID,
-            EntityType.Builder.of(SalamanderEntity::new, MobCategory.CREATURE)
+            EntityType.Builder.of(DemonEntity::new, MobCategory.CREATURE)
                     .sized(0.65F, 0.45F)
                     .eyeHeight(0.3F)
                     .fireImmune()
@@ -70,10 +71,10 @@ public class ModEntities {
     public static final ResourceKey<EntityType<?>> IMP_DEMON_KEY =
             ResourceKey.create(Registries.ENTITY_TYPE, IMP_DEMON_ID);
 
-    public static final EntityType<SalamanderEntity> IMP_DEMON = Registry.register(
+    public static final EntityType<DemonEntity> IMP_DEMON = Registry.register(
             BuiltInRegistries.ENTITY_TYPE,
             IMP_DEMON_ID,
-            EntityType.Builder.of(SalamanderEntity::new, MobCategory.CREATURE)
+            EntityType.Builder.of(DemonEntity::new, MobCategory.CREATURE)
                     .sized(0.65F, 0.45F)
                     .eyeHeight(0.3F)
                     .fireImmune()
@@ -137,7 +138,7 @@ public class ModEntities {
     public static final Map<String, EntityType<SummonerNpcEntity>> NPCS = new LinkedHashMap<>();
 
     static {
-        for (String name : new String[]{"vocans_quartermaster", "wandering_summoner", "ether_scout"}) {
+        for (String name : new String[]{"vocans_quartermaster", "wandering_summoner", "ether_scout", "corcillum_herald"}) {
             NPCS.put(name, add(name, EntityType.Builder.<SummonerNpcEntity>of(SummonerNpcEntity::new, MobCategory.CREATURE)
                     .sized(0.6F, 1.95F).eyeHeight(1.62F)));
         }
@@ -217,35 +218,34 @@ public class ModEntities {
             SpawnPlacements.register(type, SpawnPlacementTypes.ON_GROUND,
                     Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PathfinderMob::checkMobSpawnRules);
             // Os demonios grandes e raros aparecem longe das florestas comuns.
-            var biomes = switch (species) {
-                case "the_summoner:gryphon", "the_summoner:wyvern", "the_summoner:gorgon",
-                        "the_summoner:chamrosh", "the_summoner:ahool", "the_summoner:drake" ->
+            var biomes = switch (DemonSpecies.of(species)) {
+                case GRYPHON, WYVERN, GORGON,
+                        CHAMROSH, AHOOL, DRAKE ->
                         BiomeSelectors.tag(BiomeTags.IS_MOUNTAIN);
-                case "the_summoner:phoenix", "the_summoner:anubid" ->
+                case PHOENIX, ANUBID ->
                         BiomeSelectors.tag(BiomeTags.IS_BADLANDS).or(BiomeSelectors.includeByKey(Biomes.DESERT));
-                case "the_summoner:hydra", "the_summoner:sobek" ->
+                case HYDRA, SOBEK ->
                         BiomeSelectors.includeByKey(Biomes.SWAMP, Biomes.MANGROVE_SWAMP);
-                case "the_summoner:sleipnir", "the_summoner:hippogriff", "the_summoner:jackalope" ->
+                case SLEIPNIR, HIPPOGRIFF, JACKALOPE ->
                         BiomeSelectors.tag(BiomeTags.IS_SAVANNA).or(BiomeSelectors.includeByKey(Biomes.PLAINS, Biomes.MEADOW));
-                case "the_summoner:arach", "the_summoner:golem" ->
+                case ARACH, GOLEM ->
                         BiomeSelectors.tag(BiomeTags.IS_JUNGLE).or(BiomeSelectors.tag(BiomeTags.IS_MOUNTAIN));
-                case "the_summoner:felid", "the_summoner:nanaue", "the_summoner:oni", "the_summoner:vesp",
-                        "the_summoner:strix", "the_summoner:kamaitachi", "the_summoner:shrike", "the_summoner:coatl" ->
+                case FELID, NANAUE, ONI, VESP,
+                        STRIX, KAMAITACHI, SHRIKE, COATL ->
                         BiomeSelectors.tag(BiomeTags.IS_JUNGLE);
-                case "the_summoner:lycan", "the_summoner:barkling", "the_summoner:raiju", "the_summoner:gryphowl",
-                        "the_summoner:caladrius" ->
+                case LYCAN, BARKLING, RAIJU, GRYPHOWL,
+                        CALADRIUS ->
                         BiomeSelectors.tag(BiomeTags.IS_FOREST).or(BiomeSelectors.tag(BiomeTags.IS_TAIGA));
                 default -> BiomeSelectors.tag(BiomeTags.IS_FOREST).or(BiomeSelectors.tag(BiomeTags.IS_JUNGLE));
             };
-            int weight = switch (species) {
-                case "the_summoner:gryphon", "the_summoner:wyvern", "the_summoner:gorgon", "the_summoner:phoenix",
-                        "the_summoner:nanaue", "the_summoner:oni", "the_summoner:hippogriff", "the_summoner:sleipnir",
-                        "the_summoner:ahool", "the_summoner:hydra", "the_summoner:drake" -> 1;
+            int weight = switch (DemonSpecies.of(species)) {
+                case GRYPHON, WYVERN, GORGON, PHOENIX,
+                        NANAUE, ONI, HIPPOGRIFF, SLEIPNIR,
+                        AHOOL, HYDRA, DRAKE -> 1;
                 default -> 2;
             };
             // Os nativos do Éter nascem em bandos controlados por DemonHabitats.
-            if (species.equals("the_summoner:wraith") || species.equals("the_summoner:gremlin")
-                    || species.equals("the_summoner:manticore") || species.equals("the_summoner:barghest")) {
+            if (DemonSpecies.has(species, DemonSpecies.Trait.ETHER_NATIVE)) {
                 return;
             }
             BiomeModifications.addSpawn(biomes, MobCategory.CREATURE, type, weight, 1, 1);
@@ -262,8 +262,8 @@ public class ModEntities {
                 FabricDefaultAttributeRegistry.register(type, SummonerNpcEntity.createAttributes()));
 
         FabricDefaultAttributeRegistry.register(LESSER_MITE, LesserMiteEntity.createAttributes());
-        FabricDefaultAttributeRegistry.register(SALAMANDER, SalamanderEntity.createAttributes());
-        FabricDefaultAttributeRegistry.register(IMP_DEMON, SalamanderEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(SALAMANDER, DemonEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(IMP_DEMON, DemonEntity.createAttributes());
 
         SpawnPlacements.register(
                 LESSER_MITE,

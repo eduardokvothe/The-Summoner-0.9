@@ -29,4 +29,19 @@ public abstract class DemonModel extends EntityModel<DemonRenderState> {
         head.yRot += state.yRot * ((float) Math.PI / 180.0F) * amount;
         head.xRot += state.xRot * ((float) Math.PI / 180.0F) * amount;
     }
+
+    /** Golpe deste quadro (ver AttackPose). Positivo = para a frente. */
+    protected float strike(DemonRenderState state) {
+        return AttackPose.strike(state.attack);
+    }
+
+    /** Conjuracao deste quadro, de 0 a 1. */
+    protected float casting(DemonRenderState state) {
+        return AttackPose.swell(state.cast);
+    }
+
+    /** O corpo inteiro avanca no golpe. Distancia em pixels do modelo. */
+    protected void lunge(DemonRenderState state, float distance) {
+        rootPart.z -= strike(state) * distance;
+    }
 }

@@ -13,7 +13,7 @@ public final class CampAllies {
 
     public static boolean isMember(Entity entity) {
         return entity instanceof OrcEntity || entity instanceof GoblinEntity || entity instanceof WarRhinoEntity
-                || entity instanceof SalamanderEntity demon && demon.isOrcBound();
+                || entity instanceof DemonEntity demon && demon.isOrcBound();
     }
 
     public static void raiseAlarm(ServerLevel level, Mob victim, Entity attacker) {

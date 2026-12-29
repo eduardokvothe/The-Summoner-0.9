@@ -124,6 +124,17 @@ public class PhoenixModel extends DemonModel {
             float swing = Mth.cos(state.walkAnimationPos * 1.2F) * Math.min(1.0F, state.walkAnimationSpeed);
             leg_l.xRot += swing; leg_r.xRot -= swing;
         }
+
+        // Ataque
+        float hit = strike(state);
+        float spell = casting(state);
+        lunge(state, 5.0F);
+        head.xRot += hit * 0.8F - spell * 0.5F;
+        wing_l.zRot -= spell * 1.1F;
+        wing_r.zRot += spell * 1.1F;
+        for (ModelPart plume : new ModelPart[] {plume1, plume2, plume3}) {
+            plume.xRot += spell * 0.5F;
+        }
     }
 
     private void wings(float age, float rate, float power) {

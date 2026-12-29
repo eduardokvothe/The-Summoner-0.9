@@ -38,6 +38,10 @@ public class AcademyScreen extends Screen {
         if ("provost_scipio".equals(professor)) {
             this.addRenderableWidget(Button.builder(Component.translatable("gui.the_summoner.academy.promote"), btn ->
                     send("promote", "")).bounds(left + 16, top + PANEL_H - 28, 110, 18).build());
+            this.addRenderableWidget(Button.builder(Component.translatable("gui.the_summoner.academy.tournament"), btn -> {
+                send("tournament", "");
+                this.onClose();
+            }).bounds(left + 132, top + PANEL_H - 28, 110, 18).build());
         }
         if ("sir_caulder".equals(professor)) {
             this.addRenderableWidget(Button.builder(Component.translatable("gui.the_summoner.academy.arena"), btn -> {

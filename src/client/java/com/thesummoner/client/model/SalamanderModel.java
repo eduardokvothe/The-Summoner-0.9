@@ -94,6 +94,15 @@ public class SalamanderModel extends DemonModel {
         for (int i = 0; i < 3; i++) {
             chain[i].yRot += Mth.sin(age * 0.1F + state.walkAnimationPos - i) * 0.3F;
         }
+
+        // Ataque
+        float hit = strike(state);
+        float spell = casting(state);
+        lunge(state, 4.0F);
+        head.xRot += hit * 0.4F - spell * 0.6F;
+        body.xRot -= spell * 0.15F;
+        tail1.xRot += spell * 0.3F + hit * 0.3F;
+        tail2.xRot += spell * 0.3F;
     }
 
     private void lizard(DemonRenderState state, float rate, float power) {

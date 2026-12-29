@@ -24,7 +24,9 @@ public record SyncSummonerProfilePayload(
         List<String> activeMissions,
         List<String> missionProgressKeys,
         List<Integer> missionProgressValues,
-        int academyArenaWins
+        int academyArenaWins,
+        int tournamentWins,
+        boolean tournamentChampion
 ) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<SyncSummonerProfilePayload> TYPE =
@@ -48,6 +50,7 @@ public record SyncSummonerProfilePayload(
             copy.setXp(d.getXp());
             copy.setBondId(d.getBondId());
             copy.setResummonCooldown(d.getResummonCooldown());
+            copy.setVessel(d.getVessel(), d.getVesselId());
             copies.add(copy);
         }
         return new SyncSummonerProfilePayload(
@@ -63,7 +66,9 @@ public record SyncSummonerProfilePayload(
                 new ArrayList<>(profile.getActiveMissions()),
                 new ArrayList<>(profile.getMissionProgress().keySet()),
                 new ArrayList<>(profile.getMissionProgress().values()),
-                profile.getAcademyArenaWins()
+                profile.getAcademyArenaWins(),
+                profile.getTournamentWins(),
+                profile.isTournamentChampion()
         );
     }
 
@@ -85,6 +90,8 @@ public record SyncSummonerProfilePayload(
             buf.writeBoolean(d.isInfused());
             buf.writeUtf(d.getBondId());
             buf.writeVarInt(d.getResummonCooldown());
+            buf.writeVarInt(d.getVessel());
+            buf.writeUtf(d.getVesselId());
         }
 
         buf.writeInt(payload.discoveredSpecies.size());
@@ -107,6 +114,8 @@ public record SyncSummonerProfilePayload(
             buf.writeVarInt(payload.missionProgressValues.get(i));
         }
         buf.writeVarInt(payload.academyArenaWins);
+        buf.writeVarInt(payload.tournamentWins);
+        buf.writeBoolean(payload.tournamentChampion);
     }
 
     private static SyncSummonerProfilePayload read(RegistryFriendlyByteBuf buf) {
@@ -133,6 +142,8 @@ public record SyncSummonerProfilePayload(
             demon.setXp(xp);
             demon.setBondId(bondId);
             demon.setResummonCooldown(buf.readVarInt());
+            int vessel = buf.readVarInt();
+            demon.setVessel(vessel, buf.readUtf());
             demons.add(demon);
         }
 
@@ -162,6 +173,8 @@ public record SyncSummonerProfilePayload(
             progressValues.add(buf.readVarInt());
         }
         int arenaWins = buf.readVarInt();
+        int tournamentWins = buf.readVarInt();
+        boolean tournamentChampion = buf.readBoolean();
 
         return new SyncSummonerProfilePayload(
                 fulfilmentLevel,
@@ -176,7 +189,9 @@ public record SyncSummonerProfilePayload(
                 active,
                 progressKeys,
                 progressValues,
-                arenaWins
+                arenaWins,
+                tournamentWins,
+                tournamentChampion
         );
     }
 

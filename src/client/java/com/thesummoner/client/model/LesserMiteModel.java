@@ -151,5 +151,14 @@ public class LesserMiteModel extends EntityModel<LivingEntityRenderState> {
         this.legRight1.yRot = -0.35F + swingB;
         this.legLeft2.yRot = swingB;
         this.legRight3.yRot = 0.35F + swingB;
+
+        // Investida com ferroada; na conjuracao o abdomen se ergue e as antenas tremem.
+        boolean attacking = state instanceof com.thesummoner.client.renderer.DemonRenderState;
+        float melee = attacking ? AttackPose.strike(((com.thesummoner.client.renderer.DemonRenderState) state).attack) : 0.0F;
+        float cast = attacking ? AttackPose.swell(((com.thesummoner.client.renderer.DemonRenderState) state).cast) : 0.0F;
+        this.head.xRot += melee * 0.7F - cast * 0.5F;
+        this.abdomen.xRot += melee * 0.5F + cast * 0.6F;
+        this.leftAntenna.xRot += cast * 0.6F;
+        this.rightAntenna.xRot += cast * 0.6F;
     }
 }

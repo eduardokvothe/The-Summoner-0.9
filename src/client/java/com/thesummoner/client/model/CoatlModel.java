@@ -174,5 +174,17 @@ public class CoatlModel extends DemonModel {
                 f.zRot = 0.0F;
             }
         }
+
+        // Ataque
+        float hit = strike(state);
+        float spell = casting(state);
+        lunge(state, 9.0F);
+        neck1.xRot += hit * 0.6F - spell * 0.4F;
+        neck2.xRot += hit * 0.3F;
+        head.xRot -= hit * 0.4F + spell * 0.4F;
+        tongue.visible |= spell > 0.0F || hit > 0.0F;
+        crest1.xRot += spell * 0.5F;
+        crest2.xRot += spell * 0.5F;
+        crest3.xRot += spell * 0.5F;
     }
 }

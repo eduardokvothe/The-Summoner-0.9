@@ -21,7 +21,7 @@ import com.thesummoner.client.model.ScarabMiteModel;
 import com.thesummoner.client.model.VulpidModel;
 import com.thesummoner.client.model.WillOTheWispModel;
 import com.thesummoner.client.model.WyvernModel;
-import com.thesummoner.entity.SalamanderEntity;
+import com.thesummoner.entity.DemonEntity;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.core.BlockPos;
@@ -29,7 +29,7 @@ import net.minecraft.resources.Identifier;
 
 import java.util.Set;
 
-public class DemonRenderer extends MobRenderer<SalamanderEntity, DemonRenderState, DemonModel> {
+public class DemonRenderer extends MobRenderer<DemonEntity, DemonRenderState, DemonModel> {
 
     private static final Set<String> SPECIES = Set.of(
             "scarab_mite", "damsel", "pyrausta", "will_o_the_wisp", "lavellan", "jackalope", "kappa", "baku", "coatl",
@@ -127,13 +127,16 @@ public class DemonRenderer extends MobRenderer<SalamanderEntity, DemonRenderStat
     }
 
     @Override
-    public void extractRenderState(SalamanderEntity entity, DemonRenderState state, float partialTick) {
+    public void extractRenderState(DemonEntity entity, DemonRenderState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
         state.flying = !entity.onGround() && !entity.isInWater();
+        state.attack = entity.attackAnimation().melee(partialTick);
+        state.cast = entity.attackAnimation().cast(partialTick);
+        state.aggressive = entity.isAggressive();
     }
 
     @Override
-    protected int getBlockLightLevel(SalamanderEntity entity, BlockPos pos) {
+    protected int getBlockLightLevel(DemonEntity entity, BlockPos pos) {
         return this.glows ? 15 : super.getBlockLightLevel(entity, pos);
     }
 

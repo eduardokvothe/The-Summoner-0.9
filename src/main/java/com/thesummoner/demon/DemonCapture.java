@@ -4,7 +4,7 @@ import com.thesummoner.data.BoundDemon;
 import com.thesummoner.data.DemonSpeciesRegistry;
 import com.thesummoner.data.SummonerDataManager;
 import com.thesummoner.data.SummonerProfile;
-import com.thesummoner.entity.SalamanderEntity;
+import com.thesummoner.entity.DemonEntity;
 import com.thesummoner.entity.SummonableDemon;
 import com.thesummoner.item.ScrollBond;
 import com.thesummoner.network.ModNetworking;
@@ -34,7 +34,12 @@ public final class DemonCapture {
             player.sendSystemMessage(Component.translatable("msg.the_summoner.capture.already_bound"));
             return InteractionResult.FAIL;
         }
-        if (target instanceof SalamanderEntity orcDemon && orcDemon.isOrcBound()) {
+        if (target.entityTags().contains(com.thesummoner.academy.AcademyTournament.TAG)
+                || target.entityTags().contains(com.thesummoner.academy.AcademyArena.ARENA_TAG)) {
+            player.sendSystemMessage(Component.translatable("msg.the_summoner.capture.arena"));
+            return InteractionResult.FAIL;
+        }
+        if (target instanceof DemonEntity orcDemon && orcDemon.isOrcBound()) {
             player.sendSystemMessage(Component.translatable("msg.the_summoner.capture.orc_bound"));
             return InteractionResult.FAIL;
         }
@@ -57,7 +62,7 @@ public final class DemonCapture {
             return reclaim(player, level, target, wildDemon, vessel);
         }
 
-        boolean isMite = species.equals("the_summoner:lesser_mite");
+        boolean isMite = DemonSpecies.LESSER_MITE.is(species);
         int demonClass = entry.demonClass();
         SummonerProfile profile = SummonerDataManager.getProfile(player.getUUID());
         if (profile.getDemonCount() >= SummonerProfile.MAX_DEMON_SLOTS) {
@@ -100,7 +105,8 @@ public final class DemonCapture {
             }
         }
 
-        String baseName = isMite ? "Ácaro" : species.equals("the_summoner:salamander") ? "Ignatius" : entry.name();
+        DemonSpecies known = DemonSpecies.of(species);
+        String baseName = known != null && known.nickname() != null ? known.nickname() : entry.name();
         String demonName = profile.generateDefaultDemonName(species, baseName);
         wildDemon.setOwner(player);
         target.setCustomName(Component.literal((isMite ? "§b" : "§6") + demonName));

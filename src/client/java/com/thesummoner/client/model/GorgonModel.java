@@ -113,5 +113,16 @@ public class GorgonModel extends DemonModel {
             snakes[i].zRot += Mth.sin(age * 0.2F + i * 1.3F) * 0.25F;
             snakes[i].xRot += Mth.cos(age * 0.17F + i * 2.1F) * 0.25F;
         }
+
+        // Ataque
+        float hit = strike(state);
+        float spell = casting(state);
+        lunge(state, 4.0F);
+        arm_l.xRot -= hit * 1.8F;
+        arm_r.xRot -= hit * 1.4F + spell * 1.2F;
+        head.xRot += hit * 0.3F - spell * 0.3F;
+        for (ModelPart snake : new ModelPart[] {snake1, snake2, snake3, snake4, snake5}) {
+            snake.xRot += hit * 0.8F + spell * 0.5F;
+        }
     }
 }

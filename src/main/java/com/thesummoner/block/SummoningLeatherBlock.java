@@ -6,7 +6,7 @@ import com.thesummoner.data.SummonerDataManager;
 import com.thesummoner.data.SummonerProfile;
 import com.thesummoner.entity.EtherDemonEntity;
 import com.thesummoner.entity.LesserMiteEntity;
-import com.thesummoner.entity.SalamanderEntity;
+import com.thesummoner.entity.DemonEntity;
 import com.thesummoner.entity.SummonableDemon;
 import com.thesummoner.item.SpeciesScrollItem;
 import com.thesummoner.item.SummoningLeatherItem;
@@ -250,7 +250,7 @@ public class SummoningLeatherBlock extends Block {
     public static Mob spawnDemonEntity(ServerLevel level, ServerPlayer owner, BoundDemon demon, double x, double y, double z) {
         Mob mob;
         String colorPrefix;
-        if ("the_summoner:lesser_mite".equals(demon.getSpecies())) {
+        if (com.thesummoner.demon.DemonSpecies.LESSER_MITE.is(demon.getSpecies())) {
             LesserMiteEntity mite = new LesserMiteEntity(ModEntities.LESSER_MITE, level);
             mite.setOwner(owner);
             mob = mite;
@@ -261,7 +261,7 @@ public class SummoningLeatherBlock extends Block {
             mob = ether;
             colorPrefix = "§d";
         } else {
-            SalamanderEntity salamander = new SalamanderEntity(ModEntities.SALAMANDER, level);
+            DemonEntity salamander = new DemonEntity(ModEntities.SALAMANDER, level);
             salamander.setOwner(owner);
             mob = salamander;
             colorPrefix = "§6";
@@ -276,7 +276,7 @@ public class SummoningLeatherBlock extends Block {
         if (attackAttr != null) {
             attackAttr.setBaseValue(2.0D + demon.getDemonClass() * 1.5D + Math.max(0, demon.getLevel() - 1) * 0.35D);
         }
-        if (mob instanceof SalamanderEntity salamander) {
+        if (mob instanceof DemonEntity salamander) {
             salamander.applyCombatLevel(demon.getLevel());
             mob.setCustomName(Component.literal(colorPrefix + demon.getName()));
             mob.setCustomNameVisible(true);

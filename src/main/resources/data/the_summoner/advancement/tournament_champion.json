@@ -1,0 +1,12 @@
+{
+  "parent": "the_summoner:battlemage",
+  "criteria": { "done": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "description": { "translate": "advancements.the_summoner.tournament_champion.description" },
+    "frame": "challenge",
+    "icon": { "id": "the_summoner:hominum_blade" },
+    "title": { "translate": "advancements.the_summoner.tournament_champion.title" }
+  },
+  "requirements": [["done"]],
+  "sends_telemetry_event": false
+}

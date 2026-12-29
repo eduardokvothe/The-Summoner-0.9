@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "L L",
+    "LSL",
+    "LCL"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "S": "the_summoner:summoning_leather",
+    "C": "the_summoner:mana_crystal"
+  },
+  "result": { "id": "the_summoner:worn_leather", "count": 1 }
+}

@@ -125,7 +125,10 @@ public final class DemonHud {
         }
         var font = Minecraft.getInstance().font;
         graphics.text(font, demon.getName(), x + 28, y + 4, 0xFFF8FAFC, true);
-        graphics.text(font, "Nv." + demon.getLevel() + "  Classe " + demon.getDemonClass(), x + 28, y + 15, 0xFFCBD5E1, true);
+        var roles = com.thesummoner.demon.DemonExploration.rolesOf(demon.getSpecies());
+        String role = roles.isEmpty() ? "Classe " + demon.getDemonClass()
+                : Component.translatable(com.thesummoner.demon.DemonExploration.roleKey(roles.get(0))).getString();
+        graphics.text(font, font.plainSubstrByWidth("Nv." + demon.getLevel() + " " + role, 100), x + 28, y + 15, 0xFFCBD5E1, true);
         int barX = x + 28;
         int barY = y + 28;
         int barW = 96;
@@ -138,9 +141,9 @@ public final class DemonHud {
         }
     }
 
-    private static ItemStack iconFor(String species) {
+    public static ItemStack iconFor(String species) {
         var item = ModItems.SPECIES_SCROLLS.get(species);
-        if (item == null && species != null && species.endsWith("mite")) {
+        if (item == null && com.thesummoner.demon.DemonSpecies.has(species, com.thesummoner.demon.DemonSpecies.Trait.MITE)) {
             item = ModItems.SPECIES_SCROLLS.get("the_summoner:lesser_mite");
         }
         return item == null ? ItemStack.EMPTY : new ItemStack(item);

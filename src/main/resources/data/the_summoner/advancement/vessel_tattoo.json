@@ -1,0 +1,12 @@
+{
+  "parent": "the_summoner:first_summon",
+  "criteria": { "done": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "description": { "translate": "advancements.the_summoner.vessel_tattoo.description" },
+    "frame": "goal",
+    "icon": { "id": "the_summoner:tattoo_ink" },
+    "title": { "translate": "advancements.the_summoner.vessel_tattoo.title" }
+  },
+  "requirements": [["done"]],
+  "sends_telemetry_event": false
+}

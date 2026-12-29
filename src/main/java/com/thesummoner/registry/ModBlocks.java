@@ -4,6 +4,7 @@ import com.thesummoner.TheSummonerMod;
 import com.thesummoner.block.EtherAnchorBlock;
 import com.thesummoner.block.EtherPortalBlock;
 import com.thesummoner.block.ManaLanternBlock;
+import com.thesummoner.block.PentacleStoneBlock;
 import com.thesummoner.block.SummoningLeatherBlock;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -65,7 +66,7 @@ public class ModBlocks {
                     .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(TheSummonerMod.MOD_ID, "ether_crystal")))));
 
     public static final Block PENTACLE_STONE = register("pentacle_stone",
-            new Block(BlockBehaviour.Properties.of()
+            new PentacleStoneBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_BLACK)
                     .strength(2.0F)
                     .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(TheSummonerMod.MOD_ID, "pentacle_stone")))));

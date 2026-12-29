@@ -73,5 +73,13 @@ public class EtherGolemModel extends DemonModel {
         arm_l.xRot -= swing * 0.6F; arm_r.xRot += swing * 0.6F;
         body.zRot += swing * 0.07F;
         body.y += Mth.sin(age * 0.06F) * 0.25F;
+
+        // Ataque
+        float hit = strike(state);
+        float spell = casting(state);
+        lunge(state, 3.0F);
+        arm_l.xRot -= hit * 2.2F + spell * 2.6F;
+        arm_r.xRot -= hit * 2.2F + spell * 2.6F;
+        body.xRot += hit * 0.25F - spell * 0.2F;
     }
 }

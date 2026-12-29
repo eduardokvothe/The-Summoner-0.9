@@ -52,8 +52,10 @@ public final class DemonVessel {
             player.sendSystemMessage(Component.translatable("msg.the_summoner.vessel.cooldown", demon.getName(), seconds));
             return InteractionResult.FAIL;
         }
-        if (!player.hasInfiniteMaterials() && !profile.consumeMana(SUMMON_COST)) {
-            player.sendSystemMessage(Component.translatable("msg.the_summoner.vessel.mana", demon.getName(), SUMMON_COST));
+        boolean tattoo = demon.getVessel() == VesselKind.TATTOO;
+        int cost = tattoo ? VesselKind.TATTOO_SUMMON_COST : SUMMON_COST;
+        if (!player.hasInfiniteMaterials() && !profile.consumeMana(cost)) {
+            player.sendSystemMessage(Component.translatable("msg.the_summoner.vessel.mana", demon.getName(), cost));
             return InteractionResult.FAIL;
         }
         double x = player.getX() + player.getLookAngle().x * 1.6D;
@@ -62,6 +64,16 @@ public final class DemonVessel {
         Mob entity = SummoningLeatherBlock.spawnDemonEntity(level, player, demon, x, y, z);
         if (entity == null) {
             return InteractionResult.FAIL;
+        }
+        if (!level.noBlockCollision(entity, entity.getBoundingBox())) {
+            x = player.getX();
+            z = player.getZ();
+            entity.setPos(x, y, z);
+        }
+        if (tattoo) {
+            var at = entity.position().add(0.0D, 0.2D, 0.0D);
+            DemonEffects.wave(level, DemonEffects.dust(0x818CF8, 1.2F), at, 1.6D);
+            DemonEffects.ring(level, ParticleTypes.ENCHANT, at, 0.9D, 20);
         }
         demon.setInfused(false);
         demon.setActiveEntityUuid(entity.getUUID());
