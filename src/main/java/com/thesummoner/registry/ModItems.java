@@ -34,9 +34,9 @@ public class ModItems {
     );
 
     public static final Item WORN_LEATHER = registerItem("worn_leather",
-            props -> new Item(described(props.humanoidArmor(ModArmor.WORN_LEATHER, ArmorType.CHESTPLATE), "worn_leather")));
+            props -> new Item(props.humanoidArmor(ModArmor.WORN_LEATHER, ArmorType.CHESTPLATE)));
     public static final Item TATTOO_INK = registerItem("tattoo_ink",
-            props -> new Item(described(props.stacksTo(16), "tattoo_ink")));
+            props -> new Item(props.stacksTo(16)));
 
     public static final Item BAKERS_JOURNAL = registerItem(
             "bakers_journal",
@@ -141,11 +141,19 @@ public class ModItems {
                     .build()
     );
 
+    /** Linhas de descricao mostradas na dica do item. O Diario de Baker monta a propria. */
     private static Item.Properties described(Item.Properties props, String name) {
+        java.util.List<Component> lines = new java.util.ArrayList<>();
+        String key = "item.the_summoner." + name;
+        lines.add(Component.translatable(key + ".desc"));
+        if (name.startsWith("scroll_")) {
+            lines.add(Component.translatable(key + ".trait"));
+            lines.add(Component.translatable("item.the_summoner.scroll.hint"));
+        } else {
+            lines.add(Component.translatable(key + ".hint"));
+        }
         return props.component(net.minecraft.core.component.DataComponents.LORE,
-                new net.minecraft.world.item.component.ItemLore(java.util.List.of(
-                        Component.translatable("item.the_summoner." + name + ".desc"),
-                        Component.translatable("item.the_summoner." + name + ".hint"))));
+                new net.minecraft.world.item.component.ItemLore(lines));
     }
 
     private static Item armor(String name, net.minecraft.world.item.equipment.ArmorMaterial material, ArmorType type) {
@@ -156,6 +164,9 @@ public class ModItems {
         Identifier id = Identifier.fromNamespaceAndPath(TheSummonerMod.MOD_ID, name);
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id);
         Item.Properties properties = new Item.Properties().setId(key);
+        if (!name.equals("bakers_journal")) {
+            properties = described(properties, name);
+        }
         return Registry.register(BuiltInRegistries.ITEM, key, factory.apply(properties));
     }
 

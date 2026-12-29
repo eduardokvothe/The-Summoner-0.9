@@ -1,6 +1,6 @@
 # The Summoner — Minecraft 26.4 (Fabric)
 
-Mod baseado na saga *The Summoner*, de Taran Matharu. Versão atual: **0.21.0**.
+Mod baseado na saga *The Summoner*, de Taran Matharu. Versão atual: **0.21.1**.
 
 Documentos: [ARQUITETURA.md](ARQUITETURA.md) (como o código é organizado) · [ROADMAP.md](ROADMAP.md) (o que falta) · [CHANGELOG.md](CHANGELOG.md) (histórico).
 
@@ -41,4 +41,4 @@ Documentos: [ARQUITETURA.md](ARQUITETURA.md) (como o código é organizado) · [
 ## Compilar
 `gradle build` (Java e versões em `gradle.properties`). O jar sai em `build/libs/`.
 
-`tools/` tem scripts antigos de textura. Não rode `generate_catalog_assets.ps1` sobre os demônios: ele sobrescreve as texturas atuais.
+`tools/` tem scripts antigos de textura. Os que sobrescreviam itens e demônios foram removidos.

@@ -2,6 +2,12 @@
 
 Registro do que mudou em cada versão. O estado atual do mod está no README.md.
 
+## v0.21.1
+- Todas as texturas de itens foram redesenhadas: armas, armaduras, materiais, páginas, Diário e os pergaminhos, agora com o retrato de cada demônio e um selo com a classe.
+- Novas texturas dos blocos (Âncora, Cristal, Portal, Lanterna, Pedra do Pentáculo) e das armaduras vestidas.
+- Todos os itens ganharam descrição e modo de uso em português e inglês. O Diário de Baker mantém a dica própria.
+- Removidos `paint_v015.ps1`, `paint_v016.ps1` e `generate_catalog_assets.ps1`, que sobrescreveriam as texturas novas.
+
 ## v0.21.0
 - Corcillum, capital de Hominum, surge em terrenos novos fora de selva e água. Tem muralha, praça, palácio, mercado, guardas e um arauto.
 - Torneio de Vocans: o Provost Scipio abre três rodadas na arena para Magos de Guerra. Cada rodada tem um cadete e o demônio dele. A vitória dá o título de capitão, Plenitude e equipamento.
