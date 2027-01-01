@@ -59,7 +59,7 @@ public class EtherDemonEntity extends DemonEntity {
     public static AttributeSupplier.Builder createAttributes(int demonClass) {
         return PathfinderMob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 12.0D + demonClass * 8.0D)
-                .add(Attributes.MOVEMENT_SPEED, demonClass >= 5 ? 0.25D : 0.33D)
+                .add(Attributes.MOVEMENT_SPEED, demonClass >= 10 ? 0.25D : 0.33D)
                 .add(Attributes.FLYING_SPEED, 0.45D)
                 .add(Attributes.ATTACK_DAMAGE, 2.0D + demonClass * 1.5D)
                 .add(Attributes.FOLLOW_RANGE, 24.0D)
@@ -77,7 +77,8 @@ public class EtherDemonEntity extends DemonEntity {
 
     @Override
     public boolean fireImmune() {
-        return kind() == DemonSpecies.PHOENIX || kind() == DemonSpecies.WYVERN || kind() == DemonSpecies.DRAKE;
+        return kind() == DemonSpecies.PHOENIX || kind() == DemonSpecies.WYVERN || kind() == DemonSpecies.DRAKE
+                || kind() == DemonSpecies.DRAGON || kind() == DemonSpecies.IFRIT;
     }
 
     @Override

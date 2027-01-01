@@ -173,6 +173,8 @@ public class TheSummonerClient implements ClientModInitializer {
                 new HominumGuardModel(HominumGuardModel.createBodyLayer().bakeRoot()), "hominum_guard", 0.5F));
         TheSummonerClient.<com.thesummoner.entity.GoblinEntity>registerRenderer(ModEntities.GOBLIN, context -> new SimpleMobRenderer<>(context,
                 new GoblinModel(GoblinModel.createBodyLayer().bakeRoot()), "goblin", 0.35F));
+        TheSummonerClient.<com.thesummoner.entity.GremlinEntity>registerRenderer(ModEntities.GREMLIN, context -> new SimpleMobRenderer<>(context,
+                new com.thesummoner.client.model.GremlinFolkModel(com.thesummoner.client.model.GremlinFolkModel.createBodyLayer().bakeRoot()), "gremlin", 0.35F));
         TheSummonerClient.<com.thesummoner.entity.WarRhinoEntity>registerRenderer(ModEntities.WAR_RHINO, context -> new SimpleMobRenderer<>(context,
                 new WarRhinoModel(WarRhinoModel.createBodyLayer().bakeRoot()), "war_rhino", 1.1F));
         ModEntities.SCHOLARS.forEach((name, type) -> TheSummonerClient.<ScholarEntity>registerRenderer(type,

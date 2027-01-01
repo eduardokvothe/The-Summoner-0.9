@@ -2,6 +2,22 @@
 
 Registro do que mudou em cada versão. O estado atual do mod está no README.md.
 
+## v0.22.2
+- O mundo volta a abrir. `/summoner locate` usa o argumento de texto e as sugestões que o Minecraft 26.4 consegue gravar ao carregar os comandos.
+
+## v0.22.1
+- O torneio aceita qualquer aluno matriculado. Scipio leva o aluno até a arena, e a luta não é anulada quando outro mundo é atualizado.
+- Corcillum ganhou palácio de mármore com telhado e cúpula, casas afastadas e um bairro anão sob a praça.
+- A pirâmide orc nasce só na selva. A escada até os ovos tem apoio, e a cela guarda Lady Cavendish.
+- `/summoner locate` encontra as estruturas do mod. `/locate structure` passa a sugerir os dois acampamentos orcs. `/summoner help` lista os comandos.
+
+## v0.22.0
+- A classe do demônio passa a ser a dos livros: o custo de Plenitude. O Ácaro continua 1, a Salamandra é 5, o Canídeo 7, o Grifo 10, o Wyvern 15. Saves antigos atualizam a classe ao carregar.
+- Entram Zaratan, Peryton, Alicórnio, Polarion, Halcyon, Nandi, Catoblepas, Wendigo, Minotauro, Ifrit, Dragão e Mara, com modelo, pergaminho e três ataques.
+- As espécies do catálogo ganharam mais dois ataques cada.
+- O Drake pode virar Dragão no pentáculo, no nível 28.
+- O Gremlin deixa de ser demônio. Vínculos antigos com Gremlin são desfeitos. Gremlins nascem na selva como povo.
+
 ## v0.21.1
 - Todas as texturas de itens foram redesenhadas: armas, armaduras, materiais, páginas, Diário e os pergaminhos, agora com o retrato de cada demônio e um selo com a classe.
 - Novas texturas dos blocos (Âncora, Cristal, Portal, Lanterna, Pedra do Pentáculo) e das armaduras vestidas.

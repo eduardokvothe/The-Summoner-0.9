@@ -12,10 +12,10 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
-/** Capital de Hominum: muralha, praça, palácio e mercado. */
+/** Capital de Hominum: muralha, praca, palacio de marmore e bairro anao. */
 final class CorcillumBuilder {
 
-    static final int RADIUS = 14;
+    static final int RADIUS = 22;
     static final Block MARK = Blocks.LODESTONE;
 
     private CorcillumBuilder() {
@@ -30,9 +30,11 @@ final class CorcillumBuilder {
         walls(level, origin);
         plaza(level, origin);
         palace(level, origin);
-        house(level, origin.offset(-10, 0, -8), Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_STAIRS);
-        house(level, origin.offset(6, 0, -8), Blocks.OAK_PLANKS, Blocks.OAK_STAIRS);
+        house(level, origin.offset(-16, 0, -6), Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_STAIRS);
+        house(level, origin.offset(12, 0, -6), Blocks.OAK_PLANKS, Blocks.OAK_STAIRS);
+        house(level, origin.offset(-16, 0, 8), Blocks.BIRCH_PLANKS, Blocks.BIRCH_STAIRS);
         market(level, origin);
+        dwarfHall(level, origin);
         set(level, origin, MARK);
     }
 
@@ -47,10 +49,9 @@ final class CorcillumBuilder {
                     set(level, new BlockPos(x, fill, z), Blocks.DIRT);
                 }
                 set(level, new BlockPos(x, base - 1, z), Blocks.GRASS_BLOCK);
-                for (int dy = 0; dy <= 10; dy++) {
+                for (int dy = 0; dy <= 14; dy++) {
                     BlockPos pos = new BlockPos(x, base + dy, z);
-                    BlockState state = level.getBlockState(pos);
-                    if (!state.isAir()) {
+                    if (!level.getBlockState(pos).isAir()) {
                         set(level, pos, Blocks.AIR);
                     }
                 }
@@ -69,8 +70,8 @@ final class CorcillumBuilder {
                     set(level, origin.offset(dx, 0, dz), Blocks.STONE_BRICKS);
                     continue;
                 }
-                for (int dy = 0; dy <= 4; dy++) {
-                    set(level, origin.offset(dx, dy, dz), dy == 4 && (dx + dz) % 2 == 0
+                for (int dy = 0; dy <= 5; dy++) {
+                    set(level, origin.offset(dx, dy, dz), dy == 5 && (dx + dz) % 2 == 0
                             ? Blocks.STONE_BRICK_WALL : Blocks.STONE_BRICKS);
                 }
             }
@@ -84,51 +85,61 @@ final class CorcillumBuilder {
     }
 
     private static void plaza(ServerLevel level, BlockPos origin) {
-        for (int dx = -4; dx <= 4; dx++) {
-            for (int dz = -4; dz <= 4; dz++) {
+        for (int dx = -6; dx <= 6; dx++) {
+            for (int dz = -6; dz <= 6; dz++) {
                 set(level, origin.offset(dx, 0, dz), Blocks.POLISHED_ANDESITE);
             }
         }
-        for (int[] p : new int[][]{{-4, -4}, {4, -4}, {-4, 4}, {4, 4}}) {
+        for (int[] p : new int[][]{{-6, -6}, {6, -6}, {-6, 6}, {6, 6}}) {
             set(level, origin.offset(p[0], 1, p[1]), Blocks.STONE_BRICK_WALL);
             set(level, origin.offset(p[0], 2, p[1]), Blocks.LANTERN);
         }
-        set(level, origin.offset(0, 1, 3), Blocks.BELL);
+        set(level, origin.offset(0, 1, 4), Blocks.BELL);
     }
 
     private static void palace(ServerLevel level, BlockPos origin) {
-        BlockPos base = origin.offset(-5, 0, -12);
-        for (int dx = 0; dx < 11; dx++) {
-            for (int dz = 0; dz < 8; dz++) {
-                boolean edge = dx == 0 || dz == 0 || dx == 10 || dz == 7;
-                set(level, base.offset(dx, 0, dz), Blocks.POLISHED_DEEPSLATE);
-                for (int dy = 1; dy <= 5; dy++) {
+        BlockPos base = origin.offset(-7, 0, -18);
+        for (int dx = 0; dx < 15; dx++) {
+            for (int dz = 0; dz < 10; dz++) {
+                boolean edge = dx == 0 || dz == 0 || dx == 14 || dz == 9;
+                set(level, base.offset(dx, 0, dz), Blocks.SMOOTH_QUARTZ);
+                for (int dy = 1; dy <= 6; dy++) {
                     if (!edge) {
                         set(level, base.offset(dx, dy, dz), Blocks.AIR);
-                    } else if (dy == 5) {
-                        set(level, base.offset(dx, dy, dz), Blocks.DARK_OAK_SLAB);
                     } else {
-                        set(level, base.offset(dx, dy, dz), dy == 1 ? Blocks.DEEPSLATE_BRICKS : Blocks.STONE_BRICKS);
+                        set(level, base.offset(dx, dy, dz), dy == 1 ? Blocks.QUARTZ_BRICKS : Blocks.QUARTZ_BLOCK);
                     }
                 }
+                set(level, base.offset(dx, 7, dz), Blocks.SMOOTH_QUARTZ);
             }
         }
-        set(level, base.offset(5, 1, 7), Blocks.AIR);
-        set(level, base.offset(5, 2, 7), Blocks.AIR);
-        set(level, base.offset(5, 3, 7), Blocks.DARK_OAK_STAIRS.defaultBlockState()
-                .setValue(net.minecraft.world.level.block.StairBlock.FACING, Direction.SOUTH));
-        set(level, base.offset(2, 1, 2), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
-        if (level.getBlockEntity(base.offset(2, 1, 2)) instanceof ChestBlockEntity chest) {
+        // Cupula central.
+        for (int dx = 5; dx <= 9; dx++) {
+            for (int dz = 3; dz <= 6; dz++) {
+                set(level, base.offset(dx, 8, dz), Blocks.QUARTZ_BLOCK);
+            }
+        }
+        for (int dx = 6; dx <= 8; dx++) {
+            for (int dz = 4; dz <= 5; dz++) {
+                set(level, base.offset(dx, 9, dz), Blocks.QUARTZ_BLOCK);
+            }
+        }
+        set(level, base.offset(7, 10, 4), Blocks.QUARTZ_BLOCK);
+        set(level, base.offset(7, 1, 9), Blocks.AIR);
+        set(level, base.offset(7, 2, 9), Blocks.AIR);
+        set(level, base.offset(7, 3, 9), Blocks.AIR);
+        set(level, base.offset(3, 1, 2), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
+        if (level.getBlockEntity(base.offset(3, 1, 2)) instanceof ChestBlockEntity chest) {
             chest.setItem(0, new ItemStack(ModItems.MANA_CRYSTAL, 3));
             chest.setItem(1, new ItemStack(ModItems.HOMINUM_BLADE));
             chest.setItem(2, new ItemStack(ModItems.SUMMONING_LEATHER));
             chest.setItem(3, new ItemStack(ModItems.HEALING_SALVE, 2));
             chest.setChanged();
         }
-        set(level, base.offset(8, 1, 2), Blocks.BOOKSHELF);
-        set(level, base.offset(8, 2, 2), Blocks.BOOKSHELF);
-        set(level, base.offset(5, 1, 2), Blocks.LECTERN);
-        set(level, base.offset(5, 4, 4), Blocks.LANTERN.defaultBlockState()
+        set(level, base.offset(11, 1, 2), Blocks.BOOKSHELF);
+        set(level, base.offset(11, 2, 2), Blocks.BOOKSHELF);
+        set(level, base.offset(7, 1, 2), Blocks.LECTERN);
+        set(level, base.offset(7, 6, 4), Blocks.LANTERN.defaultBlockState()
                 .setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
     }
 
@@ -150,13 +161,42 @@ final class CorcillumBuilder {
     }
 
     private static void market(ServerLevel level, BlockPos origin) {
-        for (int i = 0; i < 3; i++) {
-            BlockPos stall = origin.offset(-8 + i * 6, 0, 8);
+        for (int i = 0; i < 4; i++) {
+            BlockPos stall = origin.offset(-9 + i * 6, 0, 12);
             set(level, stall, Blocks.OAK_FENCE);
             set(level, stall.above(), Blocks.OAK_FENCE);
             set(level, stall.above(2), Blocks.WOOL.white());
             set(level, stall.offset(1, 0, 0), Blocks.BARREL);
             set(level, stall.offset(1, 1, 0), Blocks.HAY_BLOCK);
+        }
+    }
+
+    private static void dwarfHall(ServerLevel level, BlockPos origin) {
+        BlockPos mouth = origin.offset(14, 0, 2);
+        for (int dy = 0; dy >= -4; dy--) {
+            set(level, mouth.offset(0, dy, 0), Blocks.AIR);
+            set(level, mouth.offset(1, dy, 0), Blocks.AIR);
+            set(level, mouth.offset(0, dy, -1), Blocks.STONE_BRICKS);
+            set(level, mouth.offset(1, dy, -1), Blocks.STONE_BRICKS);
+        }
+        for (int dx = 0; dx <= 6; dx++) {
+            for (int dz = 0; dz <= 5; dz++) {
+                for (int dy = -4; dy <= -1; dy++) {
+                    boolean wall = dx == 0 || dz == 0 || dx == 6 || dz == 5 || dy == -4 || dy == -1;
+                    set(level, mouth.offset(dx, dy, dz), wall ? Blocks.DEEPSLATE_BRICKS : Blocks.AIR);
+                }
+            }
+        }
+        set(level, mouth.offset(0, -3, 0), Blocks.AIR);
+        set(level, mouth.offset(1, -3, 0), Blocks.AIR);
+        set(level, mouth.offset(3, -3, 3), Blocks.SMITHING_TABLE);
+        set(level, mouth.offset(4, -3, 3), Blocks.ANVIL);
+        set(level, mouth.offset(2, -3, 2), Blocks.LANTERN);
+        set(level, mouth.offset(5, -3, 2), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
+        if (level.getBlockEntity(mouth.offset(5, -3, 2)) instanceof ChestBlockEntity chest) {
+            chest.setItem(0, new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 4));
+            chest.setItem(1, new ItemStack(net.minecraft.world.item.Items.GUNPOWDER, 3));
+            chest.setChanged();
         }
     }
 

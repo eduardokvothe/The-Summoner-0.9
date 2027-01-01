@@ -54,7 +54,7 @@ final class FoundingDemons {
                 }
         ));
 
-        register(new DemonEntry("the_summoner:scarab_mite", 2, "Ácaro Escaravelho", 1, "Veneno", "Florestas", "Besouro demoníaco de carapaça brilhante.",
+        register(new DemonEntry("the_summoner:scarab_mite", 2, "Ácaro Escaravelho", 2, "Veneno", "Florestas", "Besouro demoníaco de carapaça brilhante.",
                 List.of(new DemonAttack("Ferrão Paralisante", 1, "Habilidade", "Envenena e causa lentidão.")),
                 Map.of('K', 0xFF1E1B4B, 'B', 0xFF1D4ED8, 'G', 0xFFEAB308, 'C', 0xFF38BDF8),
                 new String[]{"................", "...G........G...", "....K.BBBB.K....", "....KBCBBCBK....", "...KKBBBBBBKK...", "..K.BBBBBBBB.K..", "....BGBBBBGB....", "..K.BBBBBBBB.K..", "....BBBBBBBB....", "..K..BBBBBB..K..", ".....KBBBBK.....", "......KKKK......", ".......GG.......", "................", "................", "................"}));
@@ -69,7 +69,7 @@ final class FoundingDemons {
                 Map.of('C', 0xFF06B6D4, 'E', 0xFF10B981, 'B', 0xFF1E3A8A, 'O', 0xFFF97316),
                 new String[]{"................", "....B......B....", "..CCCBEEEEBCCC..", ".CCCCCEOOECCCCC.", ".CCCCCEEEECCCCC.", "..CCC.EEEE.CCC..", "...CC.EEEE.CC...", "......EEEE......", ".....CEEEEC.....", "......EEEE......", ".......EE.......", ".......EO.......", "........O.......", "................", "................", "................"}));
 
-        register(new DemonEntry("the_summoner:will_o_the_wisp", 5, "Fogo-Fátuo", 1, "Wyrdlight", "Pântanos", "Verme flutuante cheio de luz azul.",
+        register(new DemonEntry("the_summoner:will_o_the_wisp", 5, "Fogo-Fátuo", 2, "Wyrdlight", "Pântanos", "Verme flutuante cheio de luz azul.",
                 List.of(new DemonAttack("Lanterna Etérea", 1, "Habilidade", "Dá Visão Noturna e cega inimigos.")),
                 Map.of('B', 0xFF0284C7, 'C', 0xFF38BDF8, 'W', 0xFFE0F2FE, 'D', 0xFF0F172A),
                 new String[]{"................", ".......CC.......", "......CWWC......", ".....CWWWWC.....", ".....CWDDWC.....", ".....CWWWWC.....", "......BWWB......", "......BCCB......", ".......BB.......", ".......CC.......", "........B.......", "................", "................", "................", "................", "................"}));
@@ -79,27 +79,27 @@ final class FoundingDemons {
                 Map.of('G', 0xFF64748B, 'L', 0xFF94A3B8, 'P', 0xFF84CC16, 'R', 0xFFEF4444),
                 new String[]{"................", "....GG....GG....", "....GLGGGGGLG...", "....GRGGGGGRG...", ".....GLLLLLG....", ".....GPGGPG.....", "....GGGGGGGGG...", "...GGGGGGGGGGG..", "....GG.....GG...", "................", "................", "................", "................", "................", "................", "................"}));
 
-        register(new DemonEntry("the_summoner:jackalope", 7, "Lebre-Galhada", 1, "Terra", "Planícies", "Lebre veloz de galhada afiada.",
+        register(new DemonEntry("the_summoner:jackalope", 7, "Lebre-Galhada", 2, "Terra", "Planícies", "Lebre veloz de galhada afiada.",
                 List.of(new DemonAttack("Investida de Galhada", 1, "Habilidade", "Empurra o alvo e dá Salto ao Invocador.")),
                 Map.of('Y', 0xFFFDE68A, 'B', 0xFFB45309, 'L', 0xFFD97706, 'W', 0xFFFEF3C7),
                 new String[]{"................", "...Y..Y..Y..Y...", "....YY....YY....", ".....BBBBBB.....", "....BBLBBLBB....", "....BBBBBBBB....", ".....BWWWWB.....", "....BBBBBBBB....", "...WBBBBBBBBW...", "....BB....BB....", "...WW......WW...", "................", "................", "................", "................", "................"}));
 
-        register(new DemonEntry("the_summoner:kappa", 8, "Kappa", 3, "Água", "Pântanos e rios", "Humanoide anfíbio de pele verde.",
+        register(new DemonEntry("the_summoner:kappa", 8, "Kappa", 4, "Água", "Pântanos e rios", "Humanoide anfíbio de pele verde.",
                 List.of(new DemonAttack("Bênção das Águas", 1, "Habilidade", "Dá Respiração Aquática.")),
                 Map.of('G', 0xFF15803D, 'L', 0xFF22C55E, 'C', 0xFF38BDF8, 'Y', 0xFFFACC15),
                 new String[]{"................", ".....CCCCCC.....", "....GGGGGGGG....", "....GYGLLGYG....", "....GGYYYYGG....", ".....GGGGGG.....", "...GGGGGGGGGG...", "..GG.GGGGGG.GG..", "..G..GGGGGG..G..", ".....GG..GG.....", "....GG....GG....", "................", "................", "................", "................", "................"}));
 
-        register(new DemonEntry("the_summoner:baku", 9, "Baku", 3, "Terra e Sonhos", "Florestas", "Demônio robusto de tromba e presas.",
+        register(new DemonEntry("the_summoner:baku", 9, "Baku", 4, "Terra e Sonhos", "Florestas", "Demônio robusto de tromba e presas.",
                 List.of(new DemonAttack("Devorador de Pesadelos", 1, "Habilidade", "Remove veneno, fraqueza e cegueira.")),
                 Map.of('O', 0xFFEA580C, 'K', 0xFF1C1917, 'W', 0xFFFAFAF9, 'Y', 0xFFF59E0B),
                 new String[]{"................", "....OOOOOOOO....", "...OOKOOOOOOK...", "..WOOOOOOOOOOW..", "..W.OOOOOOOO.W..", "....OOOKKOOO....", "...OOOOOOOOOO...", "..OOKOOOOOOKOO..", "..OO..OOOO..OO..", "..KK..OOOO..KK..", "................", "................", "................", "................", "................", "................"}));
 
-        register(new DemonEntry("the_summoner:coatl", 10, "Coatl", 4, "Selva e Vento", "Selvas", "Serpente coberta de plumas.",
+        register(new DemonEntry("the_summoner:coatl", 10, "Coatl", 5, "Selva e Vento", "Selvas", "Serpente coberta de plumas.",
                 List.of(new DemonAttack("Emboscada Emplumada", 1, "Habilidade", "Envenena o alvo.")),
                 Map.of('E', 0xFF10B981, 'Y', 0xFFFACC15, 'C', 0xFF06B6D4, 'R', 0xFFEF4444),
                 new String[]{"................", ".....YYYYYY.....", "....CEEEEEEC....", "....CEREEERC....", ".....CEEEEC.....", "......YYYY......", ".....CEEEEC.....", "....CEEEEEEC....", "...CEEE..EEEC...", "..CEEE....EEEC..", "...YYY....YYY...", "................", "................", "................", "................", "................"}));
 
-        register(new DemonEntry("the_summoner:enfield", 11, "Enfield", 4, "Vento e Fera", "Planícies", "Quimera de raposa, águia e lobo.",
+        register(new DemonEntry("the_summoner:enfield", 11, "Enfield", 6, "Vento e Fera", "Planícies", "Quimera de raposa, águia e lobo.",
                 List.of(new DemonAttack("Garras Dilacerantes", 1, "Habilidade", "Dá Velocidade ao Invocador.")),
                 Map.of('O', 0xFFDC2626, 'Y', 0xFFFBBF24, 'G', 0xFF475569, 'W', 0xFFF8FAFC),
                 new String[]{"................", "...OO......OO...", "...OWO....OWO...", "....OOOOOOOO....", "....OYOOOOYO....", ".....OOWWOO.....", "....GGGGGGGG....", "...GGGGGGGGGG...", "..YY.GGGGGG.YY..", "..YY..GG..GG..YY", "................", "................", "................", "................", "................", "................"}));
@@ -108,7 +108,7 @@ final class FoundingDemons {
                 "the_summoner:canid",
                 12,
                 "Canídeo",
-                3,
+                7,
                 "Sombra",
                 "Planícies Sombrias do Éter",
                 "Sabujo demoníaco musculoso de pelagem negra e presas luminosas. Um predador implacável usado por Invocadores de elite.",
@@ -147,7 +147,7 @@ final class FoundingDemons {
                 "the_summoner:vulpid",
                 13,
                 "Vulpídeo",
-                2,
+                3,
                 "Éter & Ilusão",
                 "Florestas Crepusculares",
                 "Criatura vulpina de pelagem prateada e múltiplas caudas etéreas, famosa por sua velocidade e sentidos aguçados.",
@@ -186,7 +186,7 @@ final class FoundingDemons {
                 "the_summoner:salamander",
                 14,
                 "Salamandra",
-                2,
+                5,
                 "Fogo",
                 "Savanas, Terras Áridas e Basalto",
                 "Demônio ágil de pele cor de vinho bordô e olhos âmbar brilhantes. Fiel companheiro de batalha capaz de cuspir rajadas de fogo.",
@@ -223,7 +223,7 @@ final class FoundingDemons {
                 }
         ));
 
-        register(new DemonEntry("the_summoner:golem", 15, "Golem", 5, "Rocha", "Montanhas", "Colosso de rocha.",
+        register(new DemonEntry("the_summoner:golem", 15, "Golem", 8, "Rocha", "Montanhas", "Colosso de rocha.",
                 List.of(new DemonAttack("Punho Sísmico", 1, "Habilidade", "Arremessa o alvo.")),
                 Map.of('S', 0xFF64748B, 'L', 0xFF94A3B8, 'D', 0xFF334155, 'K', 0xFF090D16),
                 new String[]{"................", "....SSSSSSSS....", "...SLLLLLLLLS...", "...SLKKLLKKLS...", "...SLLLLLLLLS...", "..DDSSSSSSSSDD..", ".DDDSSSSSSSSDDD.", ".DDDSSSSSSSSDDD.", ".DD..SSSSSS..DD.", ".....SS..SS.....", "....DDD..DDD....", "................", "................", "................", "................", "................"}));
@@ -232,7 +232,7 @@ final class FoundingDemons {
                 "the_summoner:gorgon",
                 16,
                 "Górgona",
-                3,
+                8,
                 "Veneno & Terra",
                 "Cavernas Profundas",
                 "Demônio reptiliano de escamas esmeralda e olhar paralisante, capaz de secretar toxinas corrosivas.",
@@ -271,7 +271,7 @@ final class FoundingDemons {
                 "the_summoner:gryphon",
                 17,
                 "Grifo",
-                4,
+                10,
                 "Vento & Tempestade",
                 "Picos Montanhosos",
                 "Majestosa fera alada com corpo de leão e cabeça de águia dourada, símbolo dos nobres Invocadores de Hominum.",
@@ -310,7 +310,7 @@ final class FoundingDemons {
                 "the_summoner:wyvern",
                 18,
                 "Serpe (Wyvern)",
-                4,
+                15,
                 "Fogo & Ácido",
                 "Desfiladeiros Vulcânicos",
                 "Dragão bípede de couro blindado e cauda farpada, temido nos campos de batalha por sua resistência e baforada cáustica.",
@@ -349,7 +349,7 @@ final class FoundingDemons {
                 "the_summoner:phoenix",
                 19,
                 "Fênix",
-                5,
+                12,
                 "Chama Primordial",
                 "Núcleo do Éter Superior",
                 "Ave lendária de fogo eterno, vinculada apenas aos maiores Invocadores da história. Capaz de renascer das próprias cinzas.",

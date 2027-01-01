@@ -30,8 +30,8 @@ public final class DemonMetamorphosis {
 
     private static final Form[] FORMS = {
             new Form(DemonSpecies.LESSER_MITE, DemonSpecies.SCARAB_MITE, 8, 20),
-            new Form(DemonSpecies.CHAMROSH, DemonSpecies.GRYPHON, 16, 30),
-            new Form(DemonSpecies.SALAMANDER, DemonSpecies.DRAKE, 20, 40)
+            new Form(DemonSpecies.SALAMANDER, DemonSpecies.DRAKE, 20, 40),
+            new Form(DemonSpecies.DRAKE, DemonSpecies.DRAGON, 28, 60)
     };
 
     private DemonMetamorphosis() {

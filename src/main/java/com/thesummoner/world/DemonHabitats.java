@@ -34,8 +34,9 @@ public final class DemonHabitats {
     private static final Queue<Site> PENDING = new ConcurrentLinkedQueue<>();
     private static final LongOpenHashSet BUILT = new LongOpenHashSet();
 
-    private static final Set<String> PREDATORS = Set.of("canid", "barghest", "wraith", "manticore", "gremlin", "felid",
-            "lycan", "shrike", "vesp", "strix", "ahool", "nanaue", "oni", "gorgon", "wyvern", "drake", "raiju", "kamaitachi");
+    private static final Set<String> PREDATORS = Set.of("canid", "barghest", "wraith", "manticore", "felid",
+            "lycan", "shrike", "vesp", "strix", "ahool", "nanaue", "oni", "gorgon", "wyvern", "drake", "dragon",
+            "raiju", "kamaitachi", "wendigo", "minotaur", "nandi", "ifrit", "catoblepas");
 
     private DemonHabitats() {
     }
@@ -165,7 +166,7 @@ public final class DemonHabitats {
             size = 3 + random.nextInt(3);
         } else {
             int demonClass = classOf(species);
-            size = demonClass >= 5 ? 1 : demonClass >= 4 ? 1 + random.nextInt(2) : 2 + random.nextInt(3);
+            size = demonClass >= 10 ? 1 : demonClass >= 7 ? 1 + random.nextInt(2) : 2 + random.nextInt(3);
         }
         spawnGroup(level, species, surface(level, spawn.getX(), spawn.getZ()), size, true);
     }

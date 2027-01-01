@@ -324,9 +324,9 @@ public class OrcEntity extends PathfinderMob {
     private List<String> speciesPool(Kind kind, int wantedClass) {
         List<String> all = switch (kind) {
             case WARRIOR -> List.of("canid", "enfield", "baku", "barkling", "vulpid", "jackalope",
-                    "felid", "anubid", "lycan", "hydra", "sobek", "nanaue", "oni", "sleipnir");
-            case ARCHER -> List.of("lavellan", "vulpid", "jackalope", "damsel", "kamaitachi", "gryphowl", "chamrosh", "shrike");
-            case SHAMAN -> List.of("pyrausta", "kappa", "coatl", "gorgon", "arach", "raiju", "caladrius", "vesp", "strix", "hippogriff", "ahool");
+                    "felid", "anubid", "lycan", "hydra", "sobek", "nanaue", "oni", "sleipnir", "minotaur", "nandi", "mara");
+            case ARCHER -> List.of("lavellan", "vulpid", "jackalope", "damsel", "kamaitachi", "gryphowl", "chamrosh", "shrike", "peryton");
+            case SHAMAN -> List.of("pyrausta", "kappa", "coatl", "gorgon", "arach", "raiju", "caladrius", "vesp", "strix", "hippogriff", "ahool", "wendigo", "ifrit");
         };
         List<String> filtered = all.stream()
                 .filter(path -> {
@@ -340,7 +340,7 @@ public class OrcEntity extends PathfinderMob {
         List<String> nearest = all.stream()
                 .filter(path -> {
                     var entry = DemonSpeciesRegistry.getById("the_summoner:" + path);
-                    return entry != null && Math.abs(entry.demonClass() - wantedClass) <= 1;
+                    return entry != null && Math.abs(entry.demonClass() - wantedClass) <= 2;
                 })
                 .toList();
         return nearest.isEmpty() ? all : nearest;

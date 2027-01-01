@@ -72,9 +72,12 @@ public final class AcademyArena {
             Map.Entry<UUID, Bout> entry = it.next();
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(entry.getKey());
             Bout bout = entry.getValue();
-            if (player == null || !player.isAlive() || player.level() != level) {
+            if (player == null || !player.isAlive()) {
                 cleanup(level, bout);
                 it.remove();
+                continue;
+            }
+            if (player.level() != level) {
                 continue;
             }
             if (!VocansCampus.isInArena(player, bout.origin) || player.distanceToSqr(

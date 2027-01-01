@@ -28,6 +28,11 @@ public final class BountyBoard {
             trade(player);
             return;
         }
+        if ("lady_cavendish".equals(role)) {
+            player.sendSystemMessage(Component.translatable("dialog.the_summoner.lady_cavendish"));
+            SummonerDataManager.saveProfile(player.getUUID());
+            return;
+        }
         if ("corcillum_herald".equals(role)) {
             player.sendSystemMessage(Component.translatable("dialog.the_summoner.corcillum_herald_hint"));
             SummonerDataManager.saveProfile(player.getUUID());

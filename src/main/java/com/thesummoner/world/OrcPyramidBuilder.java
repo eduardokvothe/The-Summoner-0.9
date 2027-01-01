@@ -8,11 +8,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
-/** Pirâmide orc: degraus de arenito, câmara dos ovos e altar no topo. */
+/** Pirâmide orc na selva: escadaria, câmara, cavernas, ovos e cela. */
 final class OrcPyramidBuilder {
 
     static final int RADIUS = 12;
@@ -23,7 +24,9 @@ final class OrcPyramidBuilder {
     }
 
     static boolean present(ServerLevel level, BlockPos origin) {
-        return level.getBlockState(origin.above(HEIGHT)).is(MARK) || level.getBlockState(origin).is(MARK);
+        return level.getBlockState(origin.above(HEIGHT)).is(MARK)
+                || level.getBlockState(origin.offset(2, 0, 0)).is(MARK)
+                || level.getBlockState(origin).is(MARK);
     }
 
     static BlockPos summit(BlockPos origin) {
@@ -32,6 +35,10 @@ final class OrcPyramidBuilder {
 
     static BlockPos pit(BlockPos origin) {
         return origin.below(3);
+    }
+
+    static BlockPos cell(BlockPos origin) {
+        return origin.offset(7, -3, 0);
     }
 
     static void build(ServerLevel level, BlockPos origin) {
@@ -50,14 +57,10 @@ final class OrcPyramidBuilder {
             }
         }
         set(level, origin.above(HEIGHT), MARK);
-        set(level, origin.above(HEIGHT).north(), Blocks.RED_SANDSTONE);
-        set(level, origin.above(HEIGHT).south(), Blocks.RED_SANDSTONE);
-        set(level, origin.above(HEIGHT).east(), Blocks.RED_SANDSTONE);
-        set(level, origin.above(HEIGHT).west(), Blocks.RED_SANDSTONE);
         stairs(level, origin);
         chamber(level, origin);
-        eggPit(level, origin);
-        set(level, origin, MARK);
+        caves(level, origin);
+        set(level, origin.offset(2, 0, 0), MARK);
     }
 
     private static void flatten(ServerLevel level, BlockPos origin) {
@@ -88,10 +91,6 @@ final class OrcPyramidBuilder {
             set(level, origin.offset(0, step + 1, z), Blocks.AIR);
             set(level, origin.offset(0, step + 2, z), Blocks.AIR);
         }
-        set(level, origin.offset(0, 1, RADIUS), Blocks.AIR);
-        set(level, origin.offset(0, 2, RADIUS), Blocks.AIR);
-        set(level, origin.offset(0, 1, RADIUS - 1), Blocks.AIR);
-        set(level, origin.offset(0, 2, RADIUS - 1), Blocks.AIR);
     }
 
     private static void chamber(ServerLevel level, BlockPos origin) {
@@ -112,9 +111,14 @@ final class OrcPyramidBuilder {
         }
         set(level, origin.offset(-2, 1, -2), Blocks.BONE_BLOCK);
         set(level, origin.offset(0, 1, 0), Blocks.SOUL_LANTERN);
+        // Poco da escada: o chao fica aberto e a escada se apoia na parede norte.
+        set(level, origin, Blocks.AIR);
+        ladder(level, origin.offset(0, -1, 0));
+        ladder(level, origin.offset(0, -2, 0));
+        ladder(level, origin.offset(0, -3, 0));
     }
 
-    private static void eggPit(ServerLevel level, BlockPos origin) {
+    private static void caves(ServerLevel level, BlockPos origin) {
         for (int dx = -4; dx <= 4; dx++) {
             for (int dz = -4; dz <= 4; dz++) {
                 for (int dy = -4; dy <= -1; dy++) {
@@ -123,22 +127,54 @@ final class OrcPyramidBuilder {
                 }
             }
         }
-        set(level, origin.offset(0, -1, 0), Blocks.LADDER.defaultBlockState()
-                .setValue(net.minecraft.world.level.block.LadderBlock.FACING, Direction.SOUTH));
-        set(level, origin.offset(0, -2, 0), Blocks.LADDER.defaultBlockState()
-                .setValue(net.minecraft.world.level.block.LadderBlock.FACING, Direction.SOUTH));
-        set(level, origin.offset(0, -3, 0), Blocks.LADDER.defaultBlockState()
-                .setValue(net.minecraft.world.level.block.LadderBlock.FACING, Direction.SOUTH));
-        set(level, origin.offset(0, 0, 0), Blocks.AIR);
-        for (int i = 0; i < 6; i++) {
-            set(level, origin.offset(-2 + (i % 3) * 2, -3, -2 + (i / 3) * 3), Blocks.TURTLE_EGG);
+        // Tunel e camaras laterais, como a rede sob a piramide.
+        for (int dx = 4; dx <= 9; dx++) {
+            for (int dy = -3; dy <= -1; dy++) {
+                set(level, origin.offset(dx, dy, 0), Blocks.AIR);
+                set(level, origin.offset(dx, -4, 0), Blocks.RED_SANDSTONE);
+                set(level, origin.offset(dx, dy, 1), Blocks.RED_SANDSTONE);
+                set(level, origin.offset(dx, dy, -1), Blocks.RED_SANDSTONE);
+            }
         }
-        set(level, origin.offset(3, -3, 3), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST));
-        if (level.getBlockEntity(origin.offset(3, -3, 3)) instanceof ChestBlockEntity chest) {
+        for (int dx = 6; dx <= 9; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                for (int dy = -3; dy <= -1; dy++) {
+                    boolean wall = dx == 9 || Math.abs(dz) == 2 || dy == -3;
+                    set(level, origin.offset(dx, dy, dz), wall ? Blocks.RED_SANDSTONE : Blocks.AIR);
+                }
+                set(level, origin.offset(dx, -4, dz), Blocks.RED_SANDSTONE);
+            }
+        }
+        set(level, origin.offset(6, -3, 0), Blocks.IRON_BARS);
+        set(level, origin.offset(6, -2, 0), Blocks.IRON_BARS);
+        set(level, origin.offset(6, -1, 0), Blocks.AIR);
+        ladder(level, origin.offset(0, -1, 0));
+        ladder(level, origin.offset(0, -2, 0));
+        ladder(level, origin.offset(0, -3, 0));
+        int eggs = 0;
+        for (int dx = -3; dx <= 3 && eggs < 12; dx++) {
+            for (int dz = -3; dz <= 3 && eggs < 12; dz++) {
+                if (dx == 0 && dz == 0) {
+                    continue;
+                }
+                if ((dx + dz) % 2 == 0) {
+                    set(level, origin.offset(dx, -3, dz), Blocks.TURTLE_EGG);
+                    eggs++;
+                }
+            }
+        }
+        set(level, origin.offset(-3, -3, 3), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST));
+        if (level.getBlockEntity(origin.offset(-3, -3, 3)) instanceof ChestBlockEntity chest) {
             chest.setItem(0, new ItemStack(ModItems.SUMMONER_CHALK, 4));
             chest.setItem(1, new ItemStack(net.minecraft.world.item.Items.BONE, 6));
             chest.setChanged();
         }
+        set(level, origin.offset(8, -2, 0), Blocks.SOUL_LANTERN);
+    }
+
+    private static void ladder(ServerLevel level, BlockPos pos) {
+        set(level, pos.north(), Blocks.RED_SANDSTONE);
+        set(level, pos, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH));
     }
 
     private static void set(ServerLevel level, BlockPos pos, Block block) {

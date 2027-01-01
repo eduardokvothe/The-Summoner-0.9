@@ -36,13 +36,17 @@ public class DemonRenderer extends MobRenderer<DemonEntity, DemonRenderState, De
             "enfield", "canid", "vulpid", "salamander", "golem", "gorgon", "gryphon", "wyvern", "phoenix",
             "barkling", "arach", "kamaitachi", "raiju", "felid", "anubid", "lycan", "caladrius", "gryphowl", "chamrosh",
             "shrike", "vesp", "strix", "hydra", "sobek", "nanaue", "oni", "hippogriff", "sleipnir", "ahool",
-            "wraith", "gremlin", "manticore", "barghest", "drake"
+            "wraith", "manticore", "barghest", "drake",
+            "zaratan", "peryton", "alicorn", "polarion", "halcyon", "nandi", "catoblepas",
+            "wendigo", "minotaur", "ifrit", "dragon", "mara"
     );
 
     private static final Set<String> CATALOG = Set.of(
             "barkling", "arach", "kamaitachi", "raiju", "felid", "anubid", "lycan", "caladrius", "gryphowl", "chamrosh",
             "shrike", "vesp", "strix", "hydra", "sobek", "nanaue", "oni", "hippogriff", "sleipnir", "ahool",
-            "wraith", "gremlin", "manticore", "barghest"
+            "wraith", "manticore", "barghest",
+            "zaratan", "peryton", "alicorn", "polarion", "halcyon", "nandi", "catoblepas",
+            "wendigo", "minotaur", "ifrit", "dragon", "mara"
     );
 
     private final Identifier texture;
@@ -51,7 +55,7 @@ public class DemonRenderer extends MobRenderer<DemonEntity, DemonRenderState, De
     public DemonRenderer(EntityRendererProvider.Context context, String name) {
         super(context, createModel(name), shadowFor(name));
         this.texture = Identifier.fromNamespaceAndPath(TheSummonerMod.MOD_ID, "textures/entity/" + name + ".png");
-        this.glows = name.equals("will_o_the_wisp") || name.equals("phoenix");
+        this.glows = name.equals("will_o_the_wisp") || name.equals("phoenix") || name.equals("ifrit") || name.equals("halcyon");
     }
 
     public static boolean has(String name) {
@@ -116,7 +120,11 @@ public class DemonRenderer extends MobRenderer<DemonEntity, DemonRenderState, De
             case "caladrius", "gryphowl", "chamrosh", "shrike", "strix" -> 0.4F;
             case "hydra", "hippogriff", "sleipnir", "manticore" -> 1.1F;
             case "wraith", "barghest" -> 0.6F;
-            case "gremlin" -> 0.35F;
+            case "zaratan", "dragon" -> 1.4F;
+            case "nandi", "catoblepas", "minotaur" -> 0.9F;
+            case "peryton", "alicorn" -> 1.0F;
+            case "wendigo", "ifrit" -> 0.55F;
+            case "polarion", "halcyon", "mara" -> 0.4F;
             default -> 0.3F;
         };
     }

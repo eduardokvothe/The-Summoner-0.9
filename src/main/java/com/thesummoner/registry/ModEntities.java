@@ -122,10 +122,21 @@ public class ModEntities {
         ether("sleipnir", 1.4F, 1.8F);
         ether("ahool", 1.8F, 2.2F);
         ether("wraith", 0.7F, 1.9F);
-        ether("gremlin", 0.6F, 1.1F);
         ether("manticore", 1.4F, 1.5F);
         ether("barghest", 1.1F, 1.3F);
         ether("drake", 2.2F, 2.2F);
+        ether("zaratan", 2.4F, 1.6F);
+        ether("peryton", 1.5F, 2.0F);
+        ether("alicorn", 1.6F, 2.1F);
+        ether("polarion", 0.9F, 1.0F);
+        ether("halcyon", 0.9F, 1.0F);
+        ether("nandi", 1.4F, 1.8F);
+        ether("catoblepas", 1.6F, 1.7F);
+        ether("wendigo", 0.9F, 2.4F);
+        ether("minotaur", 1.1F, 2.3F);
+        ether("ifrit", 0.8F, 2.1F);
+        ether("dragon", 2.6F, 2.6F);
+        ether("mara", 1.1F, 1.4F);
     }
 
     public static final EntityType<SummonerBossEntity> ORC_WARLORD = add("orc_warlord",
@@ -138,7 +149,7 @@ public class ModEntities {
     public static final Map<String, EntityType<SummonerNpcEntity>> NPCS = new LinkedHashMap<>();
 
     static {
-        for (String name : new String[]{"vocans_quartermaster", "wandering_summoner", "ether_scout", "corcillum_herald"}) {
+        for (String name : new String[]{"vocans_quartermaster", "wandering_summoner", "ether_scout", "corcillum_herald", "lady_cavendish"}) {
             NPCS.put(name, add(name, EntityType.Builder.<SummonerNpcEntity>of(SummonerNpcEntity::new, MobCategory.CREATURE)
                     .sized(0.6F, 1.95F).eyeHeight(1.62F)));
         }
@@ -151,6 +162,10 @@ public class ModEntities {
     public static final EntityType<HominumGuardEntity> HOMINUM_GUARD = add("hominum_guard",
             EntityType.Builder.<HominumGuardEntity>of(HominumGuardEntity::new, MobCategory.CREATURE)
                     .sized(0.6F, 1.95F).eyeHeight(1.62F));
+
+    public static final EntityType<com.thesummoner.entity.GremlinEntity> GREMLIN = add("gremlin",
+            EntityType.Builder.<com.thesummoner.entity.GremlinEntity>of(com.thesummoner.entity.GremlinEntity::new, MobCategory.CREATURE)
+                    .sized(0.6F, 1.3F).eyeHeight(1.1F));
 
     public static final EntityType<GoblinEntity> GOBLIN = add("goblin",
             EntityType.Builder.<GoblinEntity>of(GoblinEntity::new, MobCategory.CREATURE)
@@ -220,18 +235,18 @@ public class ModEntities {
             // Os demonios grandes e raros aparecem longe das florestas comuns.
             var biomes = switch (DemonSpecies.of(species)) {
                 case GRYPHON, WYVERN, GORGON,
-                        CHAMROSH, AHOOL, DRAKE ->
+                        CHAMROSH, AHOOL, DRAKE, DRAGON, POLARION, PERYTON ->
                         BiomeSelectors.tag(BiomeTags.IS_MOUNTAIN);
                 case PHOENIX, ANUBID ->
                         BiomeSelectors.tag(BiomeTags.IS_BADLANDS).or(BiomeSelectors.includeByKey(Biomes.DESERT));
-                case HYDRA, SOBEK ->
+                case HYDRA, SOBEK, ZARATAN ->
                         BiomeSelectors.includeByKey(Biomes.SWAMP, Biomes.MANGROVE_SWAMP);
-                case SLEIPNIR, HIPPOGRIFF, JACKALOPE ->
+                case SLEIPNIR, HIPPOGRIFF, JACKALOPE, ALICORN, HALCYON, MARA ->
                         BiomeSelectors.tag(BiomeTags.IS_SAVANNA).or(BiomeSelectors.includeByKey(Biomes.PLAINS, Biomes.MEADOW));
                 case ARACH, GOLEM ->
                         BiomeSelectors.tag(BiomeTags.IS_JUNGLE).or(BiomeSelectors.tag(BiomeTags.IS_MOUNTAIN));
                 case FELID, NANAUE, ONI, VESP,
-                        STRIX, KAMAITACHI, SHRIKE, COATL ->
+                        STRIX, KAMAITACHI, SHRIKE, COATL, CATOBLEPAS, WENDIGO, MINOTAUR, NANDI ->
                         BiomeSelectors.tag(BiomeTags.IS_JUNGLE);
                 case LYCAN, BARKLING, RAIJU, GRYPHOWL,
                         CALADRIUS ->
@@ -241,7 +256,8 @@ public class ModEntities {
             int weight = switch (DemonSpecies.of(species)) {
                 case GRYPHON, WYVERN, GORGON, PHOENIX,
                         NANAUE, ONI, HIPPOGRIFF, SLEIPNIR,
-                        AHOOL, HYDRA, DRAKE -> 1;
+                        AHOOL, HYDRA, DRAKE, DRAGON, ZARATAN, WENDIGO,
+                        MINOTAUR, NANDI, IFRIT, ALICORN, PERYTON -> 1;
                 default -> 2;
             };
             // Os nativos do Éter nascem em bandos controlados por DemonHabitats.
@@ -253,6 +269,10 @@ public class ModEntities {
 
         FabricDefaultAttributeRegistry.register(HOMINUM_GUARD, HominumGuardEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(GOBLIN, GoblinEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(GREMLIN, com.thesummoner.entity.GremlinEntity.createAttributes());
+        SpawnPlacements.register(GREMLIN, SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PathfinderMob::checkMobSpawnRules);
+        BiomeModifications.addSpawn(BiomeSelectors.tag(BiomeTags.IS_JUNGLE), MobCategory.CREATURE, GREMLIN, 6, 2, 4);
         FabricDefaultAttributeRegistry.register(WAR_RHINO, WarRhinoEntity.createAttributes());
         SCHOLARS.values().forEach(type ->
                 FabricDefaultAttributeRegistry.register(type, ScholarEntity.createAttributes()));

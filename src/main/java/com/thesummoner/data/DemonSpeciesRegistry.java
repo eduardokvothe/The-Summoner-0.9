@@ -32,6 +32,7 @@ public class DemonSpeciesRegistry {
     static {
         FoundingDemons.load();
         CatalogDemons.load();
+        LateDemons.load();
     }
 
     static void register(DemonEntry entry) {

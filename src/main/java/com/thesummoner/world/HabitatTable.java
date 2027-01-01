@@ -26,14 +26,15 @@ final class HabitatTable {
             new Kind(Habitat.SHRINE, "wraith"),
             new Kind(Habitat.BONES, "barghest", "nanaue", "oni"),
             new Kind(Habitat.NEST, "shrike", "strix"),
-            new Kind(Habitat.EMBERS, "drake", "salamander"),
+            new Kind(Habitat.EMBERS, "drake", "salamander", "ifrit"),
+            new Kind(Habitat.DEN, "wendigo", "minotaur", "nandi"),
             new Kind(Habitat.HOLLOW, "vulpid", "felid"),
     };
 
     static final Kind[] HUNTING_FIELDS = {
             new Kind(Habitat.BONES, "manticore", "lycan"),
-            new Kind(Habitat.BURROW, "gremlin", "lavellan", "kamaitachi"),
-            new Kind(Habitat.NEST, "chamrosh", "gryphowl", "shrike", "ahool"),
+            new Kind(Habitat.BURROW, "lavellan", "kamaitachi", "mara"),
+            new Kind(Habitat.NEST, "chamrosh", "gryphowl", "shrike", "ahool", "polarion", "halcyon"),
             new Kind(Habitat.HIVE, "vesp", "scarab_mite"),
             new Kind(Habitat.DEN, "canid", "enfield", "lycan"),
             new Kind(Habitat.MEADOW, "jackalope", "sleipnir", "baku"),
@@ -56,20 +57,21 @@ final class HabitatTable {
         if (biome.is(BiomeTags.IS_MOUNTAIN) && !biome.is(Biomes.MEADOW)) {
             return new Kind[]{new Kind(Habitat.NEST, "chamrosh", "gryphon", "ahool"),
                     new Kind(Habitat.WEB, "arach"), new Kind(Habitat.DEN, "gorgon"),
-                    new Kind(Habitat.EMBERS, "wyvern", "drake"),
-                    new Kind(Habitat.SHRINE, "golem")};
+                    new Kind(Habitat.EMBERS, "wyvern", "drake", "dragon"),
+                    new Kind(Habitat.SHRINE, "golem"),
+                    new Kind(Habitat.NEST, "polarion", "peryton")};
         }
         if (biome.is(BiomeTags.IS_BADLANDS) || biome.is(Biomes.DESERT)) {
             return new Kind[]{new Kind(Habitat.EMBERS, "salamander", "phoenix"), new Kind(Habitat.SHRINE, "anubid"),
                     new Kind(Habitat.BURROW, "salamander"), new Kind(Habitat.BONES, "anubid")};
         }
         if (biome.is(Biomes.SWAMP) || biome.is(Biomes.MANGROVE_SWAMP)) {
-            return new Kind[]{new Kind(Habitat.MARSH, "kappa", "sobek", "hydra"), new Kind(Habitat.SHRINE, "will_o_the_wisp")};
+            return new Kind[]{new Kind(Habitat.MARSH, "kappa", "sobek", "hydra", "zaratan"), new Kind(Habitat.SHRINE, "will_o_the_wisp")};
         }
         if (biome.is(BiomeTags.IS_JUNGLE)) {
             return new Kind[]{new Kind(Habitat.HIVE, "vesp", "lesser_mite", "scarab_mite"), new Kind(Habitat.WEB, "arach"),
                     new Kind(Habitat.NEST, "shrike", "strix", "damsel"), new Kind(Habitat.HOLLOW, "felid", "kamaitachi", "coatl", "pyrausta"),
-                    new Kind(Habitat.BONES, "nanaue", "oni")};
+                    new Kind(Habitat.BONES, "nanaue", "oni", "catoblepas", "mara")};
         }
         if (biome.is(BiomeTags.IS_FOREST) || biome.is(BiomeTags.IS_TAIGA)) {
             return new Kind[]{new Kind(Habitat.DEN, "canid", "vulpid", "lycan", "enfield"),
@@ -77,8 +79,8 @@ final class HabitatTable {
                     new Kind(Habitat.NEST, "gryphowl", "caladrius", "damsel"), new Kind(Habitat.HIVE, "scarab_mite")};
         }
         if (biome.is(BiomeTags.IS_SAVANNA) || biome.is(Biomes.PLAINS) || biome.is(Biomes.SUNFLOWER_PLAINS) || biome.is(Biomes.MEADOW)) {
-            return new Kind[]{new Kind(Habitat.MEADOW, "jackalope", "sleipnir", "hippogriff"),
-                    new Kind(Habitat.NEST, "hippogriff", "shrike"),
+            return new Kind[]{new Kind(Habitat.MEADOW, "jackalope", "sleipnir", "hippogriff", "alicorn", "mara"),
+                    new Kind(Habitat.NEST, "hippogriff", "shrike", "peryton", "halcyon"),
                     biome.is(BiomeTags.IS_SAVANNA) ? new Kind(Habitat.EMBERS, "salamander") : new Kind(Habitat.DEN, "enfield", "canid")};
         }
         return new Kind[0];
@@ -90,11 +92,11 @@ final class HabitatTable {
         int maxClass = 4;
         if (!ether) {
             int threat = ThreatScale.rollLevel(level, pos, random);
-            maxClass = threat <= 8 ? 3 : threat <= 16 ? 4 : 5;
+            maxClass = threat <= 8 ? 4 : threat <= 16 ? 7 : threat <= 28 ? 10 : 15;
         }
         for (String species : kind.species()) {
             int demonClass = classOf(species);
-            // Os colossos de classe 5 aparecem com menos frequência nos bandos do Éter.
+            // Os colossos de classe alta aparecem com menos frequência nos bandos do Éter.
             if (demonClass <= maxClass || (ether && random.nextInt(4) == 0)) {
                 fitting.add(species);
             }

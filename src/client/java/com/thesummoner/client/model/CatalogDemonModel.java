@@ -69,9 +69,10 @@ public class CatalogDemonModel extends DemonModel {
             case "sleipnir" -> CatalogGiantLayers.sleipnir(mesh, root);
             case "ahool" -> CatalogGiantLayers.ahool(mesh, root);
             case "wraith" -> CatalogGiantLayers.wraith(mesh, root);
-            case "gremlin" -> CatalogGiantLayers.gremlin(mesh, root);
             case "manticore" -> CatalogGiantLayers.manticore(mesh, root);
             case "barghest" -> CatalogGiantLayers.barghest(mesh, root);
+            case "zaratan", "peryton", "alicorn", "polarion", "halcyon", "nandi", "catoblepas",
+                    "wendigo", "minotaur", "ifrit", "dragon", "mara" -> CatalogLateLayers.create(species, mesh, root);
             default -> CatalogBeastLayers.felid(mesh, root);
         };
     }
@@ -86,7 +87,8 @@ public class CatalogDemonModel extends DemonModel {
         tail.yRot += Mth.sin(age * 0.12F) * 0.25F;
 
         switch (species) {
-            case "caladrius", "gryphowl", "chamrosh", "shrike", "vesp", "strix", "hippogriff", "ahool", "manticore" -> {
+            case "caladrius", "gryphowl", "chamrosh", "shrike", "vesp", "strix", "hippogriff", "ahool", "manticore",
+                    "peryton", "alicorn", "polarion", "halcyon", "dragon" -> {
                 if (state.flying) {
                     float beat = Mth.sin(age * 0.45F) * 0.8F;
                     extraL.zRot = -beat;
@@ -132,7 +134,7 @@ public class CatalogDemonModel extends DemonModel {
                 limbC.xRot -= walk;
                 sitIfRiding(state, limbC, limbD);
             }
-            case "anubid", "lycan", "sobek", "nanaue", "oni", "wraith", "gremlin" -> {
+            case "anubid", "lycan", "sobek", "nanaue", "oni", "wraith", "wendigo", "minotaur", "ifrit" -> {
                 limbA.xRot -= walk * 0.5F;
                 limbB.xRot += walk * 0.5F;
                 limbC.xRot += walk * 0.9F;
@@ -159,7 +161,8 @@ public class CatalogDemonModel extends DemonModel {
         }
         switch (species) {
             // Voadores: bicada/ferroada com as garras para a frente, asas abertas ao conjurar.
-            case "caladrius", "gryphowl", "chamrosh", "shrike", "vesp", "strix", "hippogriff", "ahool", "manticore" -> {
+            case "caladrius", "gryphowl", "chamrosh", "shrike", "vesp", "strix", "hippogriff", "ahool", "manticore",
+                    "peryton", "alicorn", "polarion", "halcyon", "dragon" -> {
                 lunge(state, 6.0F);
                 head.xRot += s * 0.7F - c * 0.5F;
                 limbA.xRot -= s * 1.4F;
@@ -183,7 +186,7 @@ public class CatalogDemonModel extends DemonModel {
                 extraB.xRot += AttackPose.strike(state.attack * 0.7F) * 0.8F - c * 0.4F;
             }
             // Bipedes: golpe com um braco e depois o outro; os dois erguidos ao conjurar.
-            case "anubid", "lycan", "sobek", "nanaue", "oni", "wraith", "gremlin" -> {
+            case "anubid", "lycan", "sobek", "nanaue", "oni", "wraith", "wendigo", "minotaur", "ifrit" -> {
                 lunge(state, 4.0F);
                 limbA.xRot -= s * 2.2F + c * 2.4F;
                 limbB.xRot -= s * 0.8F + c * 2.4F;

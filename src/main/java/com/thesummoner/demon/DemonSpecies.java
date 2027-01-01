@@ -51,10 +51,21 @@ public enum DemonSpecies {
     SLEIPNIR("sleipnir", null, Trait.GROUND_MOUNT, Trait.TRAVEL_MOUNT),
     AHOOL("ahool", null, Trait.FLYING_MOUNT, Trait.FLYER, Trait.NIGHT_EYES, Trait.SENSES),
     WRAITH("wraith", null, Trait.ETHER_NATIVE, Trait.NIGHT_EYES),
-    GREMLIN("gremlin", null, Trait.ETHER_NATIVE, Trait.SENSES, Trait.DIGGER),
     MANTICORE("manticore", null, Trait.ETHER_NATIVE),
     BARGHEST("barghest", null, Trait.ETHER_NATIVE, Trait.GROUND_MOUNT, Trait.TRAVEL_MOUNT),
-    DRAKE("drake", null, Trait.FIREPROOF_BOND, Trait.FLYING_MOUNT, Trait.FLYER, Trait.WARMTH);
+    DRAKE("drake", null, Trait.FIREPROOF_BOND, Trait.FLYING_MOUNT, Trait.FLYER, Trait.WARMTH),
+    ZARATAN("zaratan", null, Trait.SWIMMER, Trait.GROUND_MOUNT, Trait.TRAVEL_MOUNT),
+    PERYTON("peryton", null, Trait.FLYING_MOUNT, Trait.FLYER, Trait.TRAVEL_MOUNT),
+    ALICORN("alicorn", null, Trait.FLYING_MOUNT, Trait.FLYER, Trait.TRAVEL_MOUNT, Trait.FIELD_HEALER),
+    POLARION("polarion", null, Trait.FLYER, Trait.FIELD_HEALER),
+    HALCYON("halcyon", null, Trait.FLYER, Trait.SWIFT),
+    NANDI("nandi", null, Trait.SENSES),
+    CATOBLEPAS("catoblepas", null, Trait.VENOM_BOND),
+    WENDIGO("wendigo", null, Trait.NIGHT_EYES, Trait.SENSES),
+    MINOTAUR("minotaur", null, Trait.DIGGER),
+    IFRIT("ifrit", null, Trait.FIREPROOF_BOND, Trait.WARMTH, Trait.ETHER_NATIVE),
+    DRAGON("dragon", null, Trait.FIREPROOF_BOND, Trait.FLYING_MOUNT, Trait.FLYER, Trait.WARMTH),
+    MARA("mara", null, Trait.GROUND_MOUNT, Trait.TRAVEL_MOUNT, Trait.SWIFT);
 
     public enum Trait {
         FIREPROOF_BOND, VENOM_BOND, GROUND_MOUNT, FLYING_MOUNT, ETHER_NATIVE, MITE, FLYER,

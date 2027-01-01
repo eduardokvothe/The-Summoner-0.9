@@ -2,6 +2,8 @@ package com.thesummoner.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestLiteralString;
 import com.thesummoner.TheSummonerMod;
 import com.thesummoner.data.BoundDemon;
 import com.thesummoner.data.DemonSpeciesRegistry;
@@ -86,6 +88,23 @@ public class SummonerCommand {
                                     player.sendSystemMessage(Component.translatable("msg.the_summoner.command.released", removed.getName()));
                                     return 1;
                                 })))
+                .then(Commands.literal("help")
+                        .executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            player.sendSystemMessage(Component.translatable("msg.the_summoner.command.help"));
+                            return 1;
+                        }))
+                .then(Commands.literal("locate")
+                        .executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            player.sendSystemMessage(Component.translatable("msg.the_summoner.command.locate_help",
+                                    String.join(", ", com.thesummoner.world.StructureLocate.KINDS)));
+                            return 1;
+                        })
+                        .then(Commands.argument("kind", StringArgument.word())
+                                .suggests(SuggestLiteralString.suggestLiteral(
+                                        com.thesummoner.world.StructureLocate.KINDS))
+                                .executes(ctx -> locate(ctx.getSource(), StringArgument.getString(ctx, "kind")))))
                 .then(Commands.literal("discover_all")
                         .executes(ctx -> {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
@@ -99,5 +118,19 @@ public class SummonerCommand {
                             return 1;
                         }))
         );
+    }
+
+    private static int locate(CommandSourceStack source, String kind) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        var found = com.thesummoner.world.StructureLocate.find(player.level(), player.blockPosition(), kind);
+        if (found == null) {
+            player.sendSystemMessage(Component.translatable("msg.the_summoner.command.locate_none", kind));
+            return 0;
+        }
+        int dist = (int) Math.sqrt(player.blockPosition().distSqr(found.pos()));
+        player.sendSystemMessage(Component.translatable(
+                found.confirmed() ? "msg.the_summoner.command.locate_found" : "msg.the_summoner.command.locate_candidate",
+                found.kind(), found.pos().getX(), found.pos().getY(), found.pos().getZ(), dist));
+        return 1;
     }
 }

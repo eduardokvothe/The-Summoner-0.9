@@ -112,8 +112,21 @@ public class SummonerProfile {
             this.discoveredSpecies.add("the_summoner:lesser_mite");
         }
 
+        this.boundDemons.removeIf(demon -> "the_summoner:gremlin".equals(demon.getSpecies())
+                || "gremlin".equals(demon.getSpecies()));
+        this.discoveredSpecies.remove("the_summoner:gremlin");
+        this.discoveredSpecies.remove("gremlin");
+
         for (BoundDemon demon : this.boundDemons) {
             demon.sanitize();
+            var entry = DemonSpeciesRegistry.getById(demon.getSpecies());
+            if (entry != null) {
+                demon.setDemonClass(entry.demonClass());
+                demon.setMaxHealth(calculateMaxHealthForSpecies(demon.getSpecies(), demon.getLevel()));
+                if (demon.getHealth() > demon.getMaxHealth()) {
+                    demon.setHealth(demon.getMaxHealth());
+                }
+            }
             demon.setInfused(true);
             demon.setActiveEntityUuid(null);
             this.discoveredSpecies.add(demon.getSpecies());

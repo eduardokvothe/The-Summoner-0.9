@@ -27,7 +27,8 @@ public class SimpleMobRenderer<T extends Mob> extends MobRenderer<T, DemonRender
     public void extractRenderState(T entity, DemonRenderState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
         state.aggressive = entity.isAggressive();
-        state.attack = entity instanceof GoblinEntity goblin ? goblin.getAttackProgress() : 0.0F;
+        state.attack = entity instanceof GoblinEntity goblin ? goblin.getAttackProgress()
+                : entity instanceof com.thesummoner.entity.GremlinEntity gremlin ? gremlin.getAttackProgress() : 0.0F;
     }
 
     @Override

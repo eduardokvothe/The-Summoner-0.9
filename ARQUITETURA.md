@@ -7,7 +7,7 @@
   - Exploração: `DemonExploration` aplica as funções de quem está invocado perto do invocador.
   - Formas maiores: `DemonMetamorphosis`, disparada pela `PentacleStoneBlock`.
 - `entity/` — `DemonEntity` é a base dos demônios (a Salamandra usa ela direto; os outros usam `EtherDemonEntity`; o Ácaro Menor tem `LesserMiteEntity`). Cada objetivo de IA fica no seu arquivo `*Goal.java`, inclusive os dos Orcs.
-- `data/` — `DemonSpeciesRegistry` (consulta de nomes, classe e ataques; as fichas ficam em `FoundingDemons` e `CatalogDemons`), perfil do jogador, catálogo de missões.
+- `data/` — `DemonSpeciesRegistry` (consulta de nomes, classe e ataques; as fichas ficam em `FoundingDemons`, `CatalogDemons` e `LateDemons`), perfil do jogador, catálogo de missões. A classe é o custo de Plenitude da escala dos livros.
 - `world/` — estruturas e Éter. Moradias: `DemonHabitats`, `HabitatTable`, `WildPacks` e `HabitatBuilder`. Anexos de vila: `VillageAnnexPlacer`, `AnnexSite`, `AnnexBuilder`, `AnnexResidents` e `AnnexRepair`.
 - `world/` também ergue Corcillum (`CorcillumBuilder`) e a pirâmide orc (`OrcPyramidBuilder`) pelo `WorldExpeditionPlacer`.
 - `academy/` — missões, arena de treino e `AcademyTournament`.

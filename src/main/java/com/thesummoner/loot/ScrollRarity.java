@@ -10,32 +10,42 @@ import java.util.List;
 /** Raridade dos pergaminhos: quanto maior a classe do demonio, mais raro. */
 public final class ScrollRarity {
 
-    /** Peso (em 100) de cada classe, da 1 a 5, nos baus de vila. */
-    private static final int[] CLASS_WEIGHT = {40, 30, 18, 9, 3};
-    /** Chance de um Orc largar o pergaminho do seu demonio, por classe. */
+    /** Faixas da escala dos livros: 1-3, 4-6, 7-9, 10-12, 13 ou mais. */
+    private static final int[] BAND_WEIGHT = {40, 30, 18, 9, 3};
     private static final float[] ORC_DROP_CHANCE = {0.50F, 0.40F, 0.33F, 0.20F, 0.10F};
 
     private ScrollRarity() {
     }
 
+    public static int band(int demonClass) {
+        if (demonClass <= 3) return 0;
+        if (demonClass <= 6) return 1;
+        if (demonClass <= 9) return 2;
+        if (demonClass <= 12) return 3;
+        return 4;
+    }
+
     public static float orcDropChance(int demonClass) {
-        return ORC_DROP_CHANCE[Math.max(1, Math.min(5, demonClass)) - 1];
+        return ORC_DROP_CHANCE[band(demonClass)];
     }
 
     public static Item randomVillageScroll(RandomSource random) {
         int roll = random.nextInt(100);
-        int demonClass = 1;
-        for (int i = 0; i < CLASS_WEIGHT.length; i++) {
-            if (roll < CLASS_WEIGHT[i]) {
-                demonClass = i + 1;
+        int wantedBand = 0;
+        for (int i = 0; i < BAND_WEIGHT.length; i++) {
+            if (roll < BAND_WEIGHT[i]) {
+                wantedBand = i;
                 break;
             }
-            roll -= CLASS_WEIGHT[i];
+            roll -= BAND_WEIGHT[i];
         }
-        int wanted = demonClass;
+        int band = wantedBand;
         List<DemonSpeciesRegistry.DemonEntry> pool = DemonSpeciesRegistry.getAll().stream()
-                .filter(entry -> entry.demonClass() == wanted)
+                .filter(entry -> band(entry.demonClass()) == band)
                 .toList();
+        if (pool.isEmpty()) {
+            pool = DemonSpeciesRegistry.getAll();
+        }
         return ModItems.SPECIES_SCROLLS.get(pool.get(random.nextInt(pool.size())).id());
     }
 }

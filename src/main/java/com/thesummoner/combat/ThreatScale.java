@@ -53,22 +53,22 @@ public final class ThreatScale {
         int max;
         if (level <= 6) {
             min = 1;
-            max = 2;
-        } else if (level <= 14) {
-            min = 2;
             max = 3;
-        } else if (level <= 24) {
+        } else if (level <= 14) {
             min = 3;
-            max = 4;
+            max = 6;
+        } else if (level <= 24) {
+            min = 5;
+            max = 9;
         } else if (level <= 36) {
-            min = 4;
-            max = 5;
+            min = 8;
+            max = 12;
         } else {
-            min = 4;
-            max = 5;
+            min = 10;
+            max = 15;
         }
-        if (level >= 30 && random.nextFloat() < 0.35F) {
-            return 5;
+        if (level >= 30 && random.nextFloat() < 0.25F) {
+            return 12 + random.nextInt(4);
         }
         return min + random.nextInt(max - min + 1);
     }

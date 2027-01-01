@@ -43,7 +43,7 @@ public final class WorldExpeditionPlacer {
             int x = chunk.getPos().getMiddleBlockX();
             int z = chunk.getPos().getMiddleBlockZ();
             if (!generated) {
-                if (level.dimension() == Level.OVERWORLD) {
+                if (level.dimension() == Level.OVERWORLD || level.dimension() == EtherTravel.ETHER) {
                     PENDING.add(new Pending(level, x, z, Site.REMEMBER));
                 }
                 return;
@@ -146,7 +146,7 @@ public final class WorldExpeditionPlacer {
         int reach = chunkRadius * 16;
         for (Landmark landmark : LANDMARKS.values()) {
             if (Math.abs(landmark.pos.getX() - x) <= reach && Math.abs(landmark.pos.getZ() - z) <= reach
-                    && level.dimension() == Level.OVERWORLD) {
+                    && (landmark.kind().equals("ruin") == (level.dimension() == EtherTravel.ETHER))) {
                 found.add(landmark);
             }
         }
@@ -173,6 +173,12 @@ public final class WorldExpeditionPlacer {
             LANDMARKS.putIfAbsent("corcillum@" + x + "," + z, new Landmark("corcillum", origin));
         } else if (OrcPyramidBuilder.present(level, origin)) {
             LANDMARKS.putIfAbsent("pyramid@" + x + "," + z, new Landmark("pyramid", origin));
+        } else if (level.getBlockState(origin).is(Blocks.COBBLED_DEEPSLATE)) {
+            LANDMARKS.putIfAbsent("tower@" + x + "," + z, new Landmark("tower", origin));
+        } else if (level.getBlockState(origin).is(ModBlocks.PENTACLE_STONE)) {
+            LANDMARKS.putIfAbsent("shrine@" + x + "," + z, new Landmark("shrine", origin));
+        } else if (level.dimension() == EtherTravel.ETHER && level.getBlockState(origin.above()).is(ModBlocks.ETHER_CRYSTAL)) {
+            LANDMARKS.putIfAbsent("ruin@" + x + "," + z, new Landmark("ruin", origin));
         }
     }
 
@@ -203,13 +209,13 @@ public final class WorldExpeditionPlacer {
             return;
         }
         var biome = level.getBiome(origin);
-        if (!biome.is(net.minecraft.tags.BiomeTags.IS_JUNGLE) && !biome.is(net.minecraft.tags.BiomeTags.IS_SAVANNA)
-                && !biome.is(net.minecraft.tags.BiomeTags.IS_BADLANDS)) {
+        if (!biome.is(net.minecraft.tags.BiomeTags.IS_JUNGLE)) {
             return;
         }
         OrcPyramidBuilder.build(level, origin);
         LANDMARKS.put(key, new Landmark("pyramid", origin));
         spawnBoss(level, OrcPyramidBuilder.summit(origin), false);
+        spawnPrisoner(level, OrcPyramidBuilder.cell(origin));
         var boss = level.getEntitiesOfClass(SummonerBossEntity.class, new net.minecraft.world.phys.AABB(OrcPyramidBuilder.summit(origin)).inflate(4.0D));
         if (!boss.isEmpty()) {
             boss.get(0).addTag("the_summoner_khan");
@@ -228,6 +234,22 @@ public final class WorldExpeditionPlacer {
             level.addFreshEntity(goblin);
         }
         TheSummonerMod.LOGGER.info("Pirâmide orc erguida em {}", origin.toShortString());
+    }
+
+    private static void spawnPrisoner(ServerLevel level, BlockPos pos) {
+        var npc = ModEntities.NPCS.get("lady_cavendish");
+        if (npc == null) {
+            return;
+        }
+        var prisoner = npc.create(level, EntitySpawnReason.STRUCTURE);
+        if (prisoner == null) {
+            return;
+        }
+        prisoner.setPos(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
+        prisoner.setCustomName(Component.translatable("entity.the_summoner.lady_cavendish"));
+        prisoner.setCustomNameVisible(true);
+        prisoner.setPersistenceRequired();
+        level.addFreshEntity(prisoner);
     }
 
     private static void spawnGuard(ServerLevel level, BlockPos pos) {
@@ -266,6 +288,7 @@ public final class WorldExpeditionPlacer {
         }
         OrcTowerBuilder.build(level, origin);
         spawnBoss(level, OrcTowerBuilder.bossPos(origin), false);
+        LANDMARKS.put(key, new Landmark("tower", origin));
         TheSummonerMod.LOGGER.info("Torre orc erguida em {}", origin.toShortString());
     }
 
@@ -288,6 +311,7 @@ public final class WorldExpeditionPlacer {
             chest.setItem(1, new ItemStack(ModItems.SUMMONER_CHALK, 4));
             chest.setChanged();
         }
+        LANDMARKS.put(key, new Landmark("shrine", origin));
     }
 
     private static void placeEtherRuin(ServerLevel level, BlockPos origin) {
@@ -315,6 +339,7 @@ public final class WorldExpeditionPlacer {
         }
         spawnNpc(level, origin.offset(-2, 1, 0), "ether_scout");
         spawnBoss(level, origin.offset(0, 1, 2), true);
+        LANDMARKS.put(key, new Landmark("ruin", origin));
         TheSummonerMod.LOGGER.info("Ruína do Éter erguida em {}", origin.toShortString());
     }
 

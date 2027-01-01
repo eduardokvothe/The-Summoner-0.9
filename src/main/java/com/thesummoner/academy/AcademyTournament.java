@@ -45,7 +45,7 @@ public final class AcademyTournament {
             player.sendSystemMessage(Component.translatable("msg.the_summoner.arena.busy"));
             return;
         }
-        if (profile.getAcademyRank() < AcademyCatalog.RANK_BATTLEMAGE) {
+        if (profile.getAcademyRank() < AcademyCatalog.RANK_NOVICE) {
             player.sendSystemMessage(Component.translatable("msg.the_summoner.tournament.need_rank"));
             return;
         }
@@ -58,9 +58,13 @@ public final class AcademyTournament {
             return;
         }
         BlockPos origin = VocansCampus.academyOrigin(level, player.blockPosition());
-        if (origin == null || !VocansCampus.isInArena(player, origin)) {
-            player.sendSystemMessage(Component.translatable("msg.the_summoner.arena.go_south"));
+        if (origin == null) {
+            player.sendSystemMessage(Component.translatable("msg.the_summoner.arena.need_academy"));
             return;
+        }
+        // Scipio fica fora da areia. Quem fala com ele na academia e levado a arena.
+        if (!VocansCampus.isInArena(player, origin)) {
+            player.teleportTo(origin.getX() + 23.5D, origin.getY() + 2.0D, origin.getZ() + 12.5D);
         }
         int round = Math.min(3, profile.getTournamentWins() + 1);
         List<UUID> foes = spawnRound(level, origin, player, round);
@@ -81,13 +85,19 @@ public final class AcademyTournament {
             Map.Entry<UUID, Match> entry = it.next();
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(entry.getKey());
             Match match = entry.getValue();
-            if (player == null || !player.isAlive() || player.level() != level
-                    || !VocansCampus.isInArena(player, match.origin)) {
+            if (player == null || !player.isAlive()) {
                 cleanup(level, match);
                 it.remove();
-                if (player != null) {
-                    player.sendSystemMessage(Component.translatable("msg.the_summoner.tournament.left"));
-                }
+                continue;
+            }
+            // O tick passa por todos os mundos. So o mundo da luta pode anular a rodada.
+            if (player.level() != level) {
+                continue;
+            }
+            if (!VocansCampus.isInArena(player, match.origin)) {
+                cleanup(level, match);
+                it.remove();
+                player.sendSystemMessage(Component.translatable("msg.the_summoner.tournament.left"));
                 continue;
             }
             boolean anyAlive = false;
@@ -143,7 +153,7 @@ public final class AcademyTournament {
             level.addFreshEntity(cadet);
             foes.add(cadet.getUUID());
         }
-        String species = round == 1 ? "the_summoner:canid" : round == 2 ? "the_summoner:felid" : "the_summoner:wyvern";
+        String species = round == 1 ? "the_summoner:canid" : round == 2 ? "the_summoner:felid" : "the_summoner:gryphon";
         var type = ModEntities.ETHER_DEMONS.get(species);
         if (type != null) {
             EtherDemonEntity demon = new EtherDemonEntity(type, level);
